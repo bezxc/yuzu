@@ -46,7 +46,7 @@ Watch closely as he changes poses. He blinks to hide the switch between frames. 
 
 Use **Download raw file** (↓) to save `studio.html`, then open it in your browser. The editor runs locally in a single file. You can try it without installing Node.js or changing your current theme.
 
-[![Yuzu Studio showing the Sakura scene, five poses, accessory picker, animation controls, and accent colors](assets/studio.png)](dist/studio.html)
+[![Yuzu Studio showing the Sakura scene, five poses, accessory picker, animation controls, and accent colors](assets/studio-en.png)](dist/studio.html)
 
 - **Set the scene.** Choose cherry blossoms or winter snow and toggle the falling petals or flakes.
 - **Dress Yuzu.** Try the mandarin, knit hat, frog hat, or folded bath towel. Click a pose and use the expand button for a closer look.
