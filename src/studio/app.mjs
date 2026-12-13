@@ -73,7 +73,7 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
     $('meter').value = length
     $('#export').disabled = length > cssLimit
     $('#hat img').src = icons[accessoryName('orange', config.scene)]
-    const strip = sprite(config, true)
+    const strip = sprite(config, 'static')
     $('#poses').style.setProperty('--strip', 'url("' + image(strip) + '")')
     refreshFrame(previewCss())
     try {

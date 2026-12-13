@@ -1,6 +1,6 @@
 import { motion as move, pulse, svg, use } from '../svg.mjs'
 import { artDefs, sniff } from './model.mjs'
-import { states, poseStyles } from './frames.mjs'
+import { states, chatStates, poseStyles } from './frames.mjs'
 
 export { states }
 
@@ -143,14 +143,14 @@ function between() {
       <g id="half">
         ${use('head')}${use('muzzle')}
         ${visibleIn('idle', napEyes)}${visibleIn('happy', laugh)}
-        ${visibleIn('bath awake busy', halfOpen)}
+        ${visibleIn('awake busy', halfOpen)}
         ${visibleIn('busy', '<use href="#specs" y="10" opacity=".76"/>')}
         ${use('crown')}
       </g>
     </g>
     ${use('paw-shape', -39)}
     ${visibleIn('happy', use('paw-shape', 42, -9))}
-    ${visibleIn('bath idle awake busy', use('paw-shape', 36))}
+    ${visibleIn('idle awake busy', use('paw-shape', 36))}
   </g>`
 }
 
@@ -164,7 +164,8 @@ export function cast(animated) {
     shared.set(id, content)
     return use(id)
   }
-  const main = states
+  // Only the chat poses need the shared blink frames. The bath has its own SVG.
+  const main = (animated ? chatStates : states)
     .map((state, i) => {
       const pose = actor(state, layer, animated)
       return animated ? visibleIn(state, pose) : at(i, pose)

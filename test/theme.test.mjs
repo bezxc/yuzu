@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { files, themes, preview } from '../scripts/artifacts.mjs'
-import { states, actor, sheet, cast } from '../src/art/character/actor.mjs'
+import { states, actor, sheet, cast, single } from '../src/art/character/actor.mjs'
 
 const theme = themes.get('space-capybara-yuzu.json')
 
@@ -36,10 +36,12 @@ test('Normal and reduced motion use separate embedded SVGs', () => {
     [normal, true],
     [reduced, false],
   ]) {
-    const assets = [...css.matchAll(/--capy-(lake|cast):url\("data:image\/svg\+xml,([^"]+)"\)/g)]
+    const assets = [
+      ...css.matchAll(/--capy-(lake|cast|bath):url\("data:image\/svg\+xml,([^"]+)"\)/g),
+    ]
     assert.deepEqual(
       assets.map((m) => m[1]),
-      ['lake', 'cast'],
+      animated ? ['lake', 'cast', 'bath'] : ['lake', 'cast'],
     )
     for (const [, name, source] of assets) {
       const svg = decodeURIComponent(source)
@@ -49,6 +51,24 @@ test('Normal and reduced motion use separate embedded SVGs', () => {
   }
   assert.ok(theme.css.length <= 100_000)
   assert.doesNotMatch(theme.css, /@import|image-set\(|url\(\s*["']?(?:https?:|file:|\/\/)/i)
+})
+
+test('The bath uses only its own animation and the chat strip omits it', () => {
+  const [, encoded] = theme.css.match(/--capy-bath:url\("data:image\/svg\+xml,([^"]+)"\)/)
+  const bath = decodeURIComponent(encoded).replaceAll("'", '"')
+  assert.equal(bath, single('bath').replace(/\s+/g, ' ').replace(/> </g, '><'))
+  assert.match(theme.css, /::after\{background-image:var\(--capy-bath\);background-size:100% 100%/)
+  assert.doesNotMatch(cast(true), /\bbath\b/)
+  assert.match(cast(false), /viewBox="0 0 900 156"/)
+})
+
+test('The rotating rim keeps the original gradient and a fallback for older engines', () => {
+  assert.match(theme.css, /background-image:conic-gradient\(from var\(--ts-turn/)
+  assert.match(theme.css, /mask-composite:exclude!important/)
+  const [, rule] = theme.css.match(/@supports \(background-clip:border-area\)\{([^}]+)/)
+  assert.match(rule, /mask:none!important/)
+  assert.match(rule, /border:1px solid transparent!important/)
+  assert.match(rule, /background-clip:border-area!important/)
 })
 
 test('Pose transitions share a closed-eye frame', () => {
@@ -102,8 +122,9 @@ test('Animated SVG selects one pose at every Studio size', () => {
   const [, start, step] = theme.css.match(
     /background-size:calc\((\d+)% \+ var\(--capy-column\) \* (\d+)%\) 300%/,
   )
-  assert.ok(theme.css.includes(`background-size:${start}% 300%`))
+  assert.equal(rules.length, states.length - 1)
   for (const [index, name] of states.entries()) {
+    if (name === 'bath') continue
     assert.ok(sprite.includes(`<g class="${name}" display="none">`))
     const width = Number(start) + index * Number(step)
     // Include small chat sizes and Studio close-ups with whole-pixel rounding.

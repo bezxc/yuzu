@@ -26,7 +26,7 @@ test('The small Studio frame gets the same art without the T3 window height cuto
   assert.match(theme.css, /min-height:440px/)
   assert.match(theme.css, /max-height:555px/)
   assert.doesNotMatch(embedded, /min-height:440px|max-height:555px/)
-  const images = (css) => css.match(/--capy-(?:lake|cast):url[^\n]+/g)
+  const images = (css) => css.match(/--capy-(?:lake|cast|bath):url[^\n]+/g)
   assert.deepEqual(images(embedded), images(theme.css))
 })
 
@@ -70,7 +70,7 @@ test('All Studio exports fit the T3 Code CSS budget across sizes and accents', (
   assert.ok(largest.total <= cssLimit, JSON.stringify(largest))
   assert.equal(largest.free, cssLimit - largest.total)
   const off = breakdown(compose({ speed: 'off' }).theme.css)
-  assert.equal(off.scene + off.actor, 0)
+  assert.equal(off.scene + off.actor + off.bath, 0)
   assert.ok(off.stillActor > 0 && off.stillScene > 0)
 })
 
@@ -81,10 +81,10 @@ test('Each export includes only the selected scene, weather, accessory and motio
     const { css } = compose(config).theme
     assert.ok(css.includes('clamp(49px,7.3vh,70px) * 1.4'))
     const art = [
-      ...css.matchAll(/--capy-(?:lake|cast):url\("data:image\/svg\+xml,([^"]+)"\)/g),
+      ...css.matchAll(/--capy-(?:lake|cast|bath):url\("data:image\/svg\+xml,([^"]+)"\)/g),
     ].map((m) => decodeURIComponent(m[1]).replaceAll("'", '"'))
-    assert.equal(art.length, speed === 'off' ? 2 : 4)
-    const [lake, actor] = art
+    assert.equal(art.length, speed === 'off' ? 2 : 5)
+    const [lake, actor, bath] = art
     assert.equal(lake.includes('id="sakura"'), scene === 'sakura')
     assert.equal(lake.includes('id="snow53"'), scene === 'winter' && weather)
     assert.equal(lake.includes('#ffb4bc'), scene === 'sakura' && weather)
@@ -94,14 +94,17 @@ test('Each export includes only the selected scene, weather, accessory and motio
     for (const [key, part] of Object.entries(catalog.accessories)) {
       const flat = (x) => still(x).replace(/\s+/g, '')
       assert.equal(flat(actor).includes(flat(part)), key === expected, expected + ' / ' + key)
+      if (bath) assert.equal(flat(bath).includes(flat(part)), key === expected, 'bath / ' + key)
     }
     for (const svg of art.slice(-2)) assert.doesNotMatch(svg, /<animate/)
     if (speed === 'off') assert.doesNotMatch(css, /@keyframes yuzu-/)
-    if (speed === 'slow') assert.ok(lake.includes('dur="6.93s"'))
+    if (speed === 'slow') {
+      assert.ok(lake.includes('dur="6.93s"'))
+      assert.ok(bath.includes('dur="19.8s"'))
+    }
     for (const svg of art) {
       const ids = new Set([...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))
-      for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([^")]+)/g))
-        assert.ok(ids.has(id), id)
+      for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([^")]+)/g)) assert.ok(ids.has(id), id)
     }
   }
 })

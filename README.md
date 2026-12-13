@@ -97,7 +97,9 @@ To add a preset, edit [`options.mjs`](src/theme/options.mjs). To change how Yuzu
 
 The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The static theme and Studio thumbnails use the same layout.
 
-The animated theme stacks the active pose, a half-blink and a shared closed-eye frame vertically. The image scales to fit its height. CSS varies the transparent space on its right so [SVG media queries](src/art/character/frames.mjs) can select a pose without drawing the other four. The width changes 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
+The animated theme uses a dedicated SVG for Yuzu in the onsen. The four chat poses share a separate strip that stacks the active pose, a half-blink and a shared closed-eye frame vertically. The image scales to fit its height. CSS varies the transparent space on its right so [SVG media queries](src/art/character/frames.mjs) can select a pose without drawing the other three. The width changes 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
+
+The streaming indicator clips the original rotating gradient to a one-pixel border. Browsers without `background-clip: border-area` keep the original mask.
 
 Studio uses the same theme generator as the build. Its smaller preview bypasses the window-height rules that hide the onsen in short T3 Code windows. The exported theme keeps those rules.
 

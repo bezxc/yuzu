@@ -1,4 +1,4 @@
-import { bathWidth, poseWidth } from '../art/character/frames.mjs'
+import { poseWidth } from '../art/character/frames.mjs'
 import { head, stack, form, busy } from './selectors.mjs'
 
 // Changing the animation name restarts the blink, even mid-gesture. Skew
@@ -58,15 +58,26 @@ export const layout = `.dark ${head}{position:relative}
 .dark ${stack} ${form}:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap .is-editor-empty,.composer-tiptap p:only-child > br:only-child))::before{--capy-column:2;--capy-pose:yuzu-awake}
 .dark ${busy} ${stack} ${form}::before{--capy-column:3!important;--capy-pose:yuzu-busy!important}`
 
-// Isolate the animated ring and character so updates don't repaint the
-// surrounding chat. The SVG uses the background width to choose a pose.
+// Clip the rotating gradient to the one-pixel border where supported.
+// Older engines retain the two masks from Space Black.
+const rim =
+  ':root:has(.chat-markdown[data-streaming],.live-tool-shine) [data-slot="composer-host"]::after'
+export const ring = `@media (prefers-reduced-motion:no-preference){
+${rim}{will-change:transform}
+@supports (background-clip:border-area){
+  ${rim}{
+    mask:none!important;padding:0!important;border:1px solid transparent!important;
+    background-origin:border-box!important;background-clip:border-area!important
+  }
+}
+}`
+
 export const motion = `@media (prefers-reduced-motion:no-preference){
 ${nods}
-:root:has(.chat-markdown[data-streaming],.live-tool-shine) [data-slot="composer-host"]::after{will-change:transform}
 @keyframes yuzu-dawn{from{opacity:0;translate:0 6px}}
 @keyframes yuzu-rise{from{opacity:0;scale:.88 .78}70%{scale:1.02 1.03}}
 .dark ${head}::before{animation:yuzu-dawn .65s ease-out}
-.dark ${head}::after{background-size:${bathWidth} 300%;transform-origin:50% 65%;animation:yuzu-rise .55s ease-out}
+.dark ${head}::after{background-image:var(--capy-bath);background-size:100% 100%;transform-origin:50% 65%;animation:yuzu-rise .55s ease-out}
 .dark ${stack} ${form}::before{
   background-position-x:0%;background-size:${poseWidth} 300%;will-change:transform;
   transition:background-size 0s linear 140ms;

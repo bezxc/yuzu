@@ -20,12 +20,13 @@ const palette = (winter) =>
     gradient('rock', ['52587a', '222944', '121829']),
   ].join('')
 
-// Give the vignette a broad centre so the small details keep their contrast.
+// The gradient is white throughout. Use its alpha directly so each frame
+// can skip luminance conversion while keeping the same soft edge.
 const vignette = `<radialGradient id="fade">
   <stop offset=".49" stop-color="white"/><stop offset=".73" stop-color="white" stop-opacity=".86"/><stop offset=".90" stop-color="white" stop-opacity=".26"/>
   <stop offset="1" stop-color="white" stop-opacity="0"/>
 </radialGradient>
-<mask id="v"><ellipse cx="340" cy="122" rx="340" ry="118" fill="url(#fade)"/></mask>`
+<mask id="v" mask-type="alpha"><ellipse cx="340" cy="122" rx="340" ry="118" fill="url(#fade)"/></mask>`
 const skyDefs = (snow) => `<circle id="glow" r="52" fill="url(#halo)"/>
 <path id="star" d="M0-6Q1 0 5 0Q0 1 0 6Q-1 0-5 0Q0-1 0-6" fill="#ffebbc"/>
 <g id="pine"><path d="M0 0l-15 2 9-14-6 2 8-14-5 2 9-24 9 24-5-2 8 14-6-2 9 14Z"/>${snow?.pine ?? ''}</g>`

@@ -33,21 +33,19 @@ export function createThemeEngine(catalog) {
   }
 
   const accessoryName = (hat, scene) => (hat === 'orange' && scene === 'winter' ? 'frosted' : hat)
-  function sprite(config, reduce) {
+  function sprite(config, variant) {
     const crown = catalog.accessories[accessoryName(config.hat, config.scene)]
-    return catalog.actors[reduce ? 'static' : 'animated'].replace(
-      catalog.accessories.orange,
-      () => crown,
-    )
+    return catalog.actors[variant].replace(catalog.accessories.orange, () => crown)
   }
 
   function compose(input) {
-    const { scene, weather, hat, size, speed, accent } = settings(input)
+    const config = settings(input)
+    const { scene, weather, size, speed, accent } = config
     const { base, styles, scenes } = catalog
     const sceneArt = scenes[scene][weather ? 'weather' : 'clear']
     const animated = speed !== 'off'
     const vars = (reduce) => {
-      const actorArt = sprite({ hat, scene }, reduce)
+      const actorArt = sprite(config, reduce ? 'static' : 'animated')
       const format = (asset) => {
         if (reduce) return encode(still(asset))
         if (speed === 'slow')
@@ -57,8 +55,9 @@ export function createThemeEngine(catalog) {
           )
         return encode(asset)
       }
+      const bath = reduce ? '' : `\n--capy-bath:${format(sprite(config, 'bath'))};`
       return `--capy-lake:${format(sceneArt)};
---capy-cast:${format(actorArt)};`
+--capy-cast:${format(actorArt)};${bath}`
     }
     const images = vars(!animated)
     const reducedImages = animated ? vars(true) : null
@@ -79,6 +78,7 @@ ${reducedImages}
 @media (forced-colors:none)${embedded ? '' : ' and (min-height:440px)'}{
 ${styles.layout}
 }
+${styles.ring}
 ${animated ? styles.motion : ''}
 ${embedded ? '' : styles.compact}`
 

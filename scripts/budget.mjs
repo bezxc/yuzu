@@ -6,16 +6,20 @@ const { compose, cssLimit } = createThemeEngine(catalog)
 // Measure the actual exports, including URL encoding and both motion preferences.
 export function breakdown(css) {
   const base = catalog.base.css.length
-  const images = [...css.matchAll(/--capy-(?:lake|cast):(url\("[^"]+"\))/g)].map((m) => m[1].length)
-  if (images.length !== 2 && images.length !== 4)
+  const images = [...css.matchAll(/--capy-(?:lake|cast|bath):(url\("[^"]+"\))/g)].map(
+    (m) => m[1].length,
+  )
+  if (images.length !== 2 && images.length !== 5)
     throw new Error('Unexpected number of embedded images')
-  const [scene, actor, stillScene, stillActor] = images.length === 2 ? [0, 0, ...images] : images
-  const styles = css.length - base - scene - actor - stillScene - stillActor
+  const [scene, actor, bath, stillScene, stillActor] =
+    images.length === 2 ? [0, 0, 0, ...images] : images
+  const styles = css.length - base - scene - actor - bath - stillScene - stillActor
   return {
     base,
     styles,
     scene,
     actor,
+    bath,
     stillScene,
     stillActor,
     total: css.length,
