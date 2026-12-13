@@ -3,7 +3,7 @@ import { busy, streaming } from './selectors.mjs'
 
 const ink = palettes.dark
 // T3 moves its frame from the host to the input when a drawer is attached.
-// Leave the inset question card and the overlap between the two surfaces intact.
+// Keep the native overlap between the question card and the input.
 const host = '[data-slot="composer-host"]'
 const attached = ':has([data-composer-banner-surface="attached"],[data-chat-composer-top-drawer])'
 const card = `${host}:not(${attached})`
@@ -18,6 +18,9 @@ export const shell = `@media (forced-colors:none){
 .dark .chat-markdown :not(pre)>code{background:${ink.surfaceRaised};border-radius:.32em;padding:.1em .3em}
 .dark .chat-markdown blockquote{border-inline-start:2px solid var(--yuzu-accent);color:var(--yuzu-quiet)}
 .dark .composer-tiptap{caret-color:var(--yuzu-accent)}
+.dark [data-slot="composer-banner-attachment"]:has([data-chat-composer-top-drawer]){
+  --chat-composer-drawer-inset:8px
+}
 .dark ${card}{
   position:relative;border-radius:18px;background:${ink.surface};box-shadow:0 5px 16px #08081033
 }
