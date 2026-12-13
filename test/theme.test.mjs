@@ -2,7 +2,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { files, themes, preview } from '../scripts/artifacts.mjs'
 import { states, actor, sheet, cast } from '../src/art/character/actor.mjs'
-import { use } from '../src/art/svg.mjs'
 
 const theme = themes.get('space-capybara-yuzu.json')
 
@@ -12,12 +11,7 @@ test('Each pose has a sprite cell and selector', () => {
   for (const [index, name] of states.entries()) {
     assert.ok(sheet.includes('translate(' + index * 180 + ' 0)">' + actor(name)), name)
     assert.ok(files.has('assets/' + name + '.svg'))
-    const position = index * 25 + '%'
-    const rule =
-      index < 2
-        ? 'background:var(--capy-cast) ' + position + (index === 0 ? ' 0%' : ' var(--capy-row,0%)')
-        : 'background-position-x:' + position
-    assert.ok(theme.css.includes(rule), name)
+    if (index > 0) assert.ok(theme.css.includes('--capy-column:' + index), name)
     assert.ok(preview.includes('data-pose="' + name + '"'), name)
   }
   assert.ok(preview.includes(theme.css))
@@ -59,10 +53,10 @@ test('Normal and reduced motion use separate embedded SVGs', () => {
 
 test('Pose transitions share a closed-eye frame', () => {
   const sprite = cast(true)
-  assert.match(sprite, /viewBox="0 0 900 468"/)
-  for (const [index, name] of states.entries()) {
-    assert.ok(sprite.includes('translate(' + 180 * index + ' 156)">'), name)
-    assert.ok(sprite.includes(use('blink', 180 * index, 312)), name)
+  assert.match(sprite, /viewBox="0 0 180 468" preserveAspectRatio="xMinYMin meet"/)
+  assert.equal(sprite.match(/translate\(90 452\)/g)?.length, 1)
+  assert.equal(sprite.match(/translate\(90 296\)/g)?.length, 1)
+  for (const name of states) {
     if (name === 'bath') continue
     assert.ok(theme.css.includes('--capy-pose:yuzu-' + name), name)
     const keyframes = theme.css.split('@keyframes yuzu-' + name + '{')[1].split('\n}')[0]
@@ -71,10 +65,10 @@ test('Pose transitions share a closed-eye frame', () => {
   }
   assert.match(
     theme.css,
-    /@media \(prefers-reduced-motion:no-preference\)[\s\S]*transition:background-position-x 0s linear 140ms/,
+    /@media \(prefers-reduced-motion:no-preference\)[\s\S]*transition:background-size 0s linear 140ms/,
   )
   assert.match(cast(false), /viewBox="0 0 900 156"/)
-  assert.doesNotMatch(cast(false), /href="#blink"/)
+  assert.doesNotMatch(cast(false), /<style>|id="half"/)
 })
 
 test('Animation values and key times stay in sync', () => {
@@ -93,6 +87,33 @@ test('Animation values and key times stay in sync', () => {
       assert.ok(
         times.slice(1).every((time, i) => time > times[i]),
         tag,
+      )
+    }
+  }
+})
+
+test('Animated SVG selects one pose at every Studio size', () => {
+  const sprite = cast(true)
+  const rules = [
+    ...sprite.matchAll(
+      /min-aspect-ratio:(\d+)\/100\) and \(max-aspect-ratio:(\d+)\/100\)\{\.(\w+)\{display:inline\}/g,
+    ),
+  ]
+  const [, start, step] = theme.css.match(
+    /background-size:calc\((\d+)% \+ var\(--capy-column\) \* (\d+)%\) 300%/,
+  )
+  assert.ok(theme.css.includes(`background-size:${start}% 300%`))
+  for (const [index, name] of states.entries()) {
+    assert.ok(sprite.includes(`<g class="${name}" display="none">`))
+    const width = Number(start) + index * Number(step)
+    // Include small chat sizes and Studio close-ups with whole-pixel rounding.
+    for (let size = 36; size <= 460; size++) {
+      const ratio = (100 * Math.round((size * width) / 100)) / Math.round((size * 3 * 156) / 180)
+      const selected = rules.filter(([, min, max]) => ratio >= +min && ratio <= +max)
+      assert.deepEqual(
+        selected.map((m) => m[3]),
+        [name],
+        name + ' at ' + size,
       )
     }
   }

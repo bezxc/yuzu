@@ -58,8 +58,7 @@ export function createThemeEngine(catalog) {
         return encode(asset)
       }
       return `--capy-lake:${format(sceneArt)};
---capy-cast:${format(actorArt)};
---capy-rows:${reduce ? '100' : '300'}%;`
+--capy-cast:${format(actorArt)};`
     }
     const images = vars(!animated)
     const reducedImages = animated ? vars(true) : null

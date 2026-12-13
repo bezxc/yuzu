@@ -70,6 +70,8 @@ body.zoom section {
   left: 50%;
   right: auto;
   translate: -50% -50%;
+  /* Keep the centered close-up sharp at fractional pixel offsets. */
+  will-change: auto;
 }
 .dark:has(.zoom) {
   --capy-height: min(35.29vw, 85vh);

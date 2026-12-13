@@ -1,3 +1,4 @@
+import { bathWidth, poseWidth } from '../art/character/frames.mjs'
 import { head, stack, form, busy } from './selectors.mjs'
 
 // Changing the animation name restarts the blink, even mid-gesture. Skew
@@ -17,7 +18,7 @@ const arrivals = {
     settle: '60%{--capy-row:0%;transform:skewX(-6deg) scale(.97,1.08)}82%{transform:skewX(2deg)}',
   },
 }
-// The unregistered row property changes discretely. The column switches at
+// The unregistered row property changes discretely. The pose switches at
 // 140 ms, inside the shared closed-eye frame (103–172 ms for every arrival).
 const nods = Object.entries(arrivals)
   .map(
@@ -40,7 +41,7 @@ export const layout = `.dark ${head}{position:relative}
 }
 .dark ${head}::after{
   width:min(26.47%,calc(var(--capy-height) * .75));aspect-ratio:180/156;transform:translateY(-31.4%);
-  background:var(--capy-cast) 0% 0% / 500% var(--capy-rows) no-repeat
+  background:var(--capy-cast) 0% 0% / 500% 100% no-repeat
 }
 .dark ${stack}:not(:has(h1,[data-chat-composer-top-drawer],[data-composer-banner-stack],[data-composer-shoulder-tab],[data-thread-queue],[data-chat-composer-dictation-pill],[data-chat-composer-mobile-collapsed="true"],[data-chat-composer-collapsed-controls],[data-composer-command-drawer])) {
   --capy-show:"";padding-top:calc(var(--capy-size) * .79)
@@ -49,21 +50,26 @@ export const layout = `.dark ${head}{position:relative}
 .dark ${stack} ${form}::before{
   content:var(--capy-show,none);position:absolute;bottom:calc(100% - var(--capy-size) * .0889);right:5%;z-index:12;
   width:var(--capy-size);aspect-ratio:180/156;pointer-events:none;user-select:none;
-  background:var(--capy-cast) 25% var(--capy-row,0%) / 500% var(--capy-rows) no-repeat;
+  --capy-column:1;
+  background:var(--capy-cast) calc(var(--capy-column) * 25%) var(--capy-row,0%) / 500% 100% no-repeat;
   --capy-pose:yuzu-idle;transform-origin:50% 91%
 }
-.dark ${stack} ${form}:hover::before{background-position-x:100%;--capy-pose:yuzu-happy}
-.dark ${stack} ${form}:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap .is-editor-empty,.composer-tiptap p:only-child > br:only-child))::before{background-position-x:50%;--capy-pose:yuzu-awake}
-.dark ${busy} ${stack} ${form}::before{background-position-x:75%!important;--capy-pose:yuzu-busy!important}`
+.dark ${stack} ${form}:hover::before{--capy-column:4;--capy-pose:yuzu-happy}
+.dark ${stack} ${form}:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap .is-editor-empty,.composer-tiptap p:only-child > br:only-child))::before{--capy-column:2;--capy-pose:yuzu-awake}
+.dark ${busy} ${stack} ${form}::before{--capy-column:3!important;--capy-pose:yuzu-busy!important}`
 
+// Isolate the animated ring and character so updates don't repaint the
+// surrounding chat. The SVG uses the background width to choose a pose.
 export const motion = `@media (prefers-reduced-motion:no-preference){
 ${nods}
+:root:has(.chat-markdown[data-streaming],.live-tool-shine) [data-slot="composer-host"]::after{will-change:transform}
 @keyframes yuzu-dawn{from{opacity:0;translate:0 6px}}
 @keyframes yuzu-rise{from{opacity:0;scale:.88 .78}70%{scale:1.02 1.03}}
 .dark ${head}::before{animation:yuzu-dawn .65s ease-out}
-.dark ${head}::after{transform-origin:50% 65%;animation:yuzu-rise .55s ease-out}
+.dark ${head}::after{background-size:${bathWidth} 300%;transform-origin:50% 65%;animation:yuzu-rise .55s ease-out}
 .dark ${stack} ${form}::before{
-  transition:background-position-x 0s linear 140ms;
+  background-position-x:0%;background-size:${poseWidth} 300%;will-change:transform;
+  transition:background-size 0s linear 140ms;
   animation:yuzu-rise .32s ease-out,var(--capy-pose) 420ms ease-in-out
 }
 }`

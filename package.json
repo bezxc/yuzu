@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "budget": "node scripts/report-budget.mjs",
     "dev": "node --watch --watch-path=src --watch-path=scripts scripts/build.mjs",
+    "perf": "node scripts/performance.mjs",
     "preview": "node scripts/build.mjs && open dist/preview.html",
     "test": "node --test",
     "studio": "node scripts/build.mjs && open dist/studio.html"

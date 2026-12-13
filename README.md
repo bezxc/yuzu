@@ -71,6 +71,10 @@ Open `dist/studio.html` to customize the theme or `dist/preview.html` to test ty
 
 Run `npm run budget` to see how much CSS each preset uses and which combination of Studio settings takes the most space. The report counts the encoded scene and character separately for animated and reduced motion.
 
+Run `npm run perf` with Google Chrome installed to compare Winter Beanie, its static version and the base theme. Set `CHROME_PATH` if Chrome is outside its default location. To compare with an earlier export, run `npm run perf -- /path/to/previous-beanie.json`. Use a trusted local theme file.
+
+The benchmark uses a temporary Chrome profile and the mock chat. It reports the median of three five-second samples per pose after warm-up, alternating the order. CPU includes Chrome processes present at both ends of a sample (100% is one logical core). Main thread measures the fraction of time the page spends executing tasks. Compare runs on the same machine under similar conditions. These numbers describe the preview only.
+
 For a faster edit cycle, run `npm run dev` and refresh the page after each rebuild.
 
 ## Project structure
@@ -91,7 +95,9 @@ To add a preset, edit [`options.mjs`](src/theme/options.mjs). To change how Yuzu
 <details>
 <summary><strong>How the animation and preview work</strong></summary>
 
-The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The animated version adds a half-blink row and a closed-eye row shared by every pose. CSS changes columns 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
+The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The static theme and Studio thumbnails use the same layout.
+
+The animated theme stacks the active pose, a half-blink and a shared closed-eye frame vertically. The image scales to fit its height. CSS varies the transparent space on its right so [SVG media queries](src/art/character/frames.mjs) can select a pose without drawing the other four. The width changes 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
 
 Studio uses the same theme generator as the build. Its smaller preview bypasses the window-height rules that hide the onsen in short T3 Code windows. The exported theme keeps those rules.
 
