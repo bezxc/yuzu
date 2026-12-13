@@ -43,7 +43,7 @@ const night = `<path fill="url(#dusk)" d="M0 0H680V154H0Z"/>
 <g>${pulse('.4;1;.4', 4.2)}${use('star', 133, 85)}${use('star', 268, 51, 0.9)}${use('star', 401, 64, 1.2)}</g>
 <g opacity="0">${motion('translate', '0 0;0 0;-85 38', 13, 3, '0;.93;1')}${pulse('0;0;1;0', 13, 3, '0;.93;.96;1')}
 <path d="M455 18l-46 22 3-4" fill="#ffead2"/></g>
-<g fill="#ffd8cd" opacity=".48">${drift('-5 0;12 0;-5 0', 31)}
+<g fill="#ffd8cd" fill-opacity=".48">${drift('-5 0;12 0;-5 0', 31)}
 <path d="M88 73q12-6 28-4 9-5 18 2l31 2zM177 60l17-2q8-10 21-1l21 3zM368 85q17-7 32-6 19-9 29 1l24 5z"/></g>`
 
 const mountains = `${path('M0 140l80-39 24 9 38-16 60 17 42-7 48 13 52-17 28 8 60-27 56 23 62-24 130 44v30H0', '685d89')}
@@ -142,9 +142,7 @@ ${snow?.stone ?? ''}
 </g>
 <path id="mist" fill="#c6f5ff" d="M0 0C18-23-16-24 5-49C-7-27 27-25 0 0"/>
 <path id="glint" fill="none" stroke="#ffd28a" stroke-width="2.6" d="M-15 0h32M-7 5H8M-10 11H2M6 11h6M-3 18h10M-5 24h6"/>
-<g id="wave" fill="none" stroke="#a8f4ec" stroke-width="1.7">
-  <path d="M-59-6C-107 8-30 13 0 11M-25-10L-46-8M-40 13C35 22 107 3 65-4"/>
-</g>`
+<path id="wave" fill="none" stroke="#a8f4ec" stroke-width="1.7" d="M-59-6C-107 8-30 13 0 11M-25-10L-46-8M-40 13C35 22 107 3 65-4"/>`
 
 const banks = [
   [97, 162, 1.8],
@@ -209,17 +207,19 @@ const duck = `<g transform="translate(5 -4)"><g>${drift('0 0;1 -2;0 0', 3.3)}
   ${path('M422 174L413 176Q414 180 423 179', 'ff803d')}
   <circle cx="426" cy="173" r="1.65" fill="#412c3e"/>
 </g></g>`
+// Bake the outer opacity into the keyframes. The base value still paints
+// the same steam and ripple when Studio removes the animations.
 function steam(x, y, size, time, delay) {
-  return `<g transform="translate(${x} ${y}) scale(${size})" opacity=".29"><g>
-    ${drift('0 5;-4 -5;5 -19', time, delay)}${pulse('0;1;.84;0', time, delay)}${use('mist', 0, 0)}
-  </g></g>`
+  return `<g transform="translate(${x} ${y}) scale(${size})"><use href="#mist" opacity=".29">
+    ${drift('0 5;-4 -5;5 -19', time, delay)}${pulse('0;.29;.2436;0', time, delay)}
+  </use></g>`
 }
 const spring = `
 <ellipse cx="340" cy="181" rx="84" ry="13" fill="#21365e" opacity=".66"/>
 ${use('wave', 340, 182)}
-<g transform="translate(340 182)" opacity=".55"><g>
-  ${motion('scale', '1;1.42', 4.6)}${pulse('0;.7;0', 4.6)}${use('wave', 0, 0)}
-</g></g>
+<g transform="translate(340 182)"><use href="#wave" opacity=".55">
+  ${motion('scale', '1;1.42', 4.6)}${pulse('0;.385;0', 4.6)}
+</use></g>
 ${steam(246, 164, 1, 5, 1.7)}${steam(226, 168, 0.65, 4, 0)}${steam(421, 162, 1.2, 5.6, 3)}${steam(462, 175, 0.75, 4.8, 1)}
 <g>${drift('0 0;3 -2;0 0', 5.5)}${use('citrus', 237, 185)}${use('citrus', 458, 193, 0.8)}</g>
 ${duck}`

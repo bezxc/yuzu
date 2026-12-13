@@ -163,6 +163,7 @@ form {
   stroke-width: 2;
 }
 [data-chat-composer-stack][data-greeting] form[data-chat-composer-form]::before {
+  --capy-active: var(--capy-cast);
   --capy-column: 4;
   --capy-pose: yuzu-happy;
 }

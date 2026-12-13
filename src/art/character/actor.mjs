@@ -1,6 +1,6 @@
 import { motion as move, pulse, svg, use } from '../svg.mjs'
-import { artDefs, sniff } from './model.mjs'
-import { states, chatStates, poseStyles } from './frames.mjs'
+import { artDefs, openEyeDefs, closedEyeDefs, sniff } from './model.mjs'
+import { states, activeStates, poseStyles } from './frames.mjs'
 
 export { states }
 
@@ -41,7 +41,7 @@ function face(state, layer, animated) {
     idle = state === 'idle',
     busy = state === 'busy',
     happy = state === 'happy'
-  const open = layer('open', awakeEyes)
+  const open = idle || happy ? '' : layer('open', awakeEyes)
   const curious = animated && state === 'awake'
   const eyes = idle
     ? napEyes
@@ -127,7 +127,16 @@ export function actor(state, layer = inline, animated = true) {
   const effect = !animated && state === 'bath' ? '' : expression(state)
   return `<g transform="translate(90 140)">${body}${head}${paws(state, animated)}${effect}</g>`
 }
-export const single = (state) => svg('0 0 180 156', '<defs>' + artDefs + '</defs>' + actor(state))
+export function single(state) {
+  const defs = {
+    bath: openEyeDefs,
+    idle: closedEyeDefs,
+    awake: openEyeDefs,
+    busy: artDefs,
+    happy: closedEyeDefs,
+  }[state]
+  return svg('0 0 180 156', '<defs>' + defs + '</defs>' + actor(state))
+}
 // Studio thumbnails, reduced motion and the contact sheet use a static layout.
 const at = (col, artwork) => `<g transform="translate(${180 * col} 0)">${artwork}</g>`
 const rest = states.map((s, i) => at(i, actor(s))).join('')
@@ -135,22 +144,25 @@ export const sheet = svg('0 0 900 156', '<defs>' + artDefs + '</defs>' + rest)
 
 const visibleIn = (poses, artwork) => `<g class="${poses}" display="none">${artwork}</g>`
 
-function between() {
+function between(sleeping) {
   const halfOpen = `<g transform="translate(0 -52) scale(1 .45)">${use('eye', -36)}${use('eye', 27)}</g>`
+  const eyes = sleeping
+    ? napEyes
+    : visibleIn('happy', laugh) +
+      visibleIn('awake busy', halfOpen) +
+      visibleIn('busy', '<use href="#specs" y="10" opacity=".76"/>')
+  const paw = sleeping
+    ? use('paw-shape', 36)
+    : visibleIn('happy', use('paw-shape', 42, -9)) + visibleIn('awake busy', use('paw-shape', 36))
   return `<g transform="translate(90 ${140 + 156})">
     ${use('body')}
     <g transform="translate(0 3)">
-      <g id="half">
-        ${use('head')}${use('muzzle')}
-        ${visibleIn('idle', napEyes)}${visibleIn('happy', laugh)}
-        ${visibleIn('awake busy', halfOpen)}
-        ${visibleIn('busy', '<use href="#specs" y="10" opacity=".76"/>')}
-        ${use('crown')}
+      <g${sleeping ? ' transform="rotate(-4)"' : ''}>
+        ${use('head')}${use('muzzle')}${eyes}${use('crown')}
       </g>
     </g>
     ${use('paw-shape', -39)}
-    ${visibleIn('happy', use('paw-shape', 42, -9))}
-    ${visibleIn('idle awake busy', use('paw-shape', 36))}
+    ${paw}
   </g>`
 }
 
@@ -158,22 +170,27 @@ const blinkFrame = `<g transform="translate(90 ${140 + 2 * 156})">${use('body')}
   ${use('head')}${use('muzzle')}${napEyes}${use('crown')}
 </g>${use('paw-shape', -39)}${use('paw-shape', 36)}</g>`
 
-export function cast(animated) {
+// Both animated sheets switch on the same closed-eye row. Sleeping Yuzu
+// never needs to load the open eyes, glasses, waving paw or typing loops.
+export function cast(variant) {
+  const sleeping = variant === 'idle'
+  const animated = variant !== 'static'
+  const poses = { idle: ['idle'], chat: activeStates, static: states }[variant]
   const shared = new Map()
   function layer(id, content) {
     shared.set(id, content)
     return use(id)
   }
-  // Only the chat poses need the shared blink frames. The bath has its own SVG.
-  const main = (animated ? chatStates : states)
+  const main = poses
     .map((state, i) => {
       const pose = actor(state, layer, animated)
-      return animated ? visibleIn(state, pose) : at(i, pose)
+      if (!animated) return at(i, pose)
+      return sleeping ? pose : visibleIn(state, pose)
     })
     .join('')
   const layers = [...shared].map(([id, content]) => `<g id="${id}">${content}</g>`).join('')
-  const content = '<defs>' + artDefs + layers + '</defs>' + main
+  const content = '<defs>' + (sleeping ? closedEyeDefs : artDefs) + layers + '</defs>' + main
   if (!animated) return svg('0 0 900 156', content)
-  const style = `<style>${poseStyles}</style>`
-  return svg('0 0 180 468', style + content + between() + blinkFrame, 'xMinYMin meet')
+  const style = sleeping ? '' : `<style>${poseStyles}</style>`
+  return svg('0 0 180 468', style + content + between(sleeping) + blinkFrame, 'xMinYMin meet')
 }

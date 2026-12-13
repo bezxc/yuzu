@@ -54,9 +54,9 @@ export const layout = `.dark ${head}{position:relative}
   background:var(--capy-cast) calc(var(--capy-column) * 25%) var(--capy-row,0%) / 500% 100% no-repeat;
   --capy-pose:yuzu-idle;transform-origin:50% 91%
 }
-.dark ${stack} ${form}:hover::before{--capy-column:4;--capy-pose:yuzu-happy}
-.dark ${stack} ${form}:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap .is-editor-empty,.composer-tiptap p:only-child > br:only-child))::before{--capy-column:2;--capy-pose:yuzu-awake}
-.dark ${busy} ${stack} ${form}::before{--capy-column:3!important;--capy-pose:yuzu-busy!important}`
+.dark ${stack} ${form}:hover::before{--capy-active:var(--capy-cast);--capy-column:4;--capy-pose:yuzu-happy}
+.dark ${stack} ${form}:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap .is-editor-empty,.composer-tiptap p:only-child > br:only-child))::before{--capy-active:var(--capy-cast);--capy-column:2;--capy-pose:yuzu-awake}
+.dark ${busy} ${stack} ${form}::before{--capy-active:var(--capy-cast);--capy-column:3!important;--capy-pose:yuzu-busy!important}`
 
 export const motion = `@media (prefers-reduced-motion:no-preference){
 ${nods}
@@ -65,8 +65,8 @@ ${nods}
 .dark ${head}::before{animation:yuzu-dawn .65s ease-out}
 .dark ${head}::after{background-image:var(--capy-bath);background-size:100% 100%;transform-origin:50% 65%;animation:yuzu-rise .55s ease-out}
 .dark ${stack} ${form}::before{
-  background-position-x:0%;background-size:${poseWidth} 300%;will-change:transform;
-  transition:background-size 0s linear 140ms;
+  background-image:var(--capy-active,var(--capy-idle));background-position-x:0%;background-size:${poseWidth} 300%;will-change:transform;
+  transition:background-size 0s linear 140ms,background-image 0s linear 140ms;
   animation:yuzu-rise .32s ease-out,var(--capy-pose) 420ms ease-in-out
 }
 }`

@@ -2,15 +2,16 @@ import { motion, gradient } from '../svg.mjs'
 // Local origin is at the waterline. The paws stay planted as the head moves.
 const radial = (id, x, y, colors) =>
   gradient(id, colors, true).replace('Gradient id=', `Gradient cx="${x}%" cy="${y}%" r="74%" id=`)
-export const paint = [
+const coatPaint = [
   radial('coat', 37, 18, ['ffd894', 'e9a563', 'bd6e43', '915039']),
   radial('ear', 48, 45, ['ed9781', '9e4738', '693633']),
   radial('snout', 46, 15, ['c08155', 'a55e3c', '80412f']),
   radial('pink', 50, 50, ['ff9279', 'ff867000']),
-  gradient('pupil', ['361d26', '411f22', '8e4933']),
-  gradient('paw', ['ffe1a3', 'e7a261', 'a95936']),
-  gradient('glass', ['e4faff.42', '7da9fd.05', '8b7bff.25']),
 ].join('')
+const eyePaint = gradient('pupil', ['361d26', '411f22', '8e4933'])
+const pawPaint = gradient('paw', ['ffe1a3', 'e7a261', 'a95936'])
+const lensPaint = gradient('glass', ['e4faff.42', '7da9fd.05', '8b7bff.25'])
+export const paint = coatPaint + eyePaint + pawPaint + lensPaint
 
 export const body = `<g id="body">
 <path fill="url(#coat)" stroke="#482630" stroke-width="3" d="M-65-1C-70-18-58-45-43-54L32-58C57-46 72-20 66-1Q12 6-65-1Z"/>
@@ -69,4 +70,7 @@ export const glasses = `<g id="specs" stroke="#242237" stroke-width="4">
 <path d="M-19-54q14-9 29 0m-63 0-4-2m102 2 8-3" fill="none"/>
 <path d="M-49-54q1-6 7-9M13-54q1-7 8-10" fill="none" stroke="#fff9cd" stroke-width="2.3"/></g>`
 export const parts = { body, ear, head, muzzle, eye, orange, paw, glasses }
+const common = body + ear + head + muzzle
+export const closedEyeDefs = coatPaint + pawPaint + common + orange + paw
+export const openEyeDefs = coatPaint + eyePaint + pawPaint + common + eye + orange + paw
 export const artDefs = paint + Object.values(parts).join('')

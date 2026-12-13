@@ -41,7 +41,7 @@ export function createThemeEngine(catalog) {
   }
 
   // The slider and color picker never change the art. Retain one selection
-  // so Studio doesn't encode all five images on every input event.
+  // so Studio doesn't re-encode every SVG on each input event.
   let lastArt
   function artwork(config) {
     const { scene, weather, hat, speed } = config
@@ -51,7 +51,7 @@ export function createThemeEngine(catalog) {
     const sceneArt = scenes[scene][weather ? 'weather' : 'clear']
     const animated = speed !== 'off'
     const vars = (reduce) => {
-      const actorArt = sprite(config, reduce ? 'static' : 'animated')
+      const actorArt = sprite(config, reduce ? 'static' : 'chat')
       const format = (asset) => {
         if (reduce) return encode(still(asset))
         if (speed === 'slow')
@@ -61,9 +61,14 @@ export function createThemeEngine(catalog) {
           )
         return encode(asset)
       }
-      const bath = reduce ? '' : `\n--capy-bath:${format(sprite(config, 'bath'))};`
-      return `--capy-lake:${format(sceneArt)};
---capy-cast:${format(actorArt)};${bath}`
+      const images = { lake: sceneArt, cast: actorArt }
+      if (!reduce) {
+        images.bath = sprite(config, 'bath')
+        images.idle = sprite(config, 'idle')
+      }
+      return Object.entries(images)
+        .map(([name, asset]) => `--capy-${name}:${format(asset)};`)
+        .join('\n')
     }
     const images = vars(!animated)
     const reducedImages = animated ? vars(true) : null

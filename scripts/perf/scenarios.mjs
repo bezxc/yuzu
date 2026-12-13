@@ -18,7 +18,7 @@ export function scenarios(pose, options = {}) {
   }
   if (options.layers) {
     const hide = (part) => ({ ...full, css: current + `html.dark{--capy-${part}:none!important}` })
-    const noActor = hide(pose === 'bath' ? 'bath' : 'cast')
+    const noActor = hide(pose === 'busy' ? 'cast' : pose)
     if (pose === 'bath') return { full, noActor, noScene: hide('lake') }
     if (pose === 'idle') return { full, noActor }
     return {

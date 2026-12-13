@@ -18,7 +18,12 @@ test('Each pose has a sprite cell and selector', () => {
 })
 
 test('SVG layers reference existing IDs', () => {
-  for (const [path, svg] of [...files, ['cast.svg', cast(true)], ['static.svg', cast(false)]]) {
+  for (const [path, svg] of [
+    ...files,
+    ['cast.svg', cast('chat')],
+    ['sleep.svg', cast('idle')],
+    ['static.svg', cast('static')],
+  ]) {
     if (!path.endsWith('.svg')) continue
     const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
     assert.equal(new Set(ids).size, ids.length, path)
@@ -37,11 +42,11 @@ test('Normal and reduced motion use separate embedded SVGs', () => {
     [reduced, false],
   ]) {
     const assets = [
-      ...css.matchAll(/--capy-(lake|cast|bath):url\("data:image\/svg\+xml,([^"]+)"\)/g),
+      ...css.matchAll(/--capy-(lake|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g),
     ]
     assert.deepEqual(
       assets.map((m) => m[1]),
-      animated ? ['lake', 'cast', 'bath'] : ['lake', 'cast'],
+      animated ? ['lake', 'cast', 'bath', 'idle'] : ['lake', 'cast'],
     )
     for (const [, name, source] of assets) {
       const svg = decodeURIComponent(source)
@@ -58,8 +63,9 @@ test('The bath uses only its own animation and the chat strip omits it', () => {
   const bath = decodeURIComponent(encoded).replaceAll("'", '"')
   assert.equal(bath, single('bath').replace(/\s+/g, ' ').replace(/> </g, '><'))
   assert.match(theme.css, /::after\{background-image:var\(--capy-bath\);background-size:100% 100%/)
-  assert.doesNotMatch(cast(true), /\bbath\b/)
-  assert.match(cast(false), /viewBox="0 0 900 156"/)
+  assert.doesNotMatch(bath, /id="(?:glass|specs)"/)
+  assert.doesNotMatch(cast('chat'), /\b(?:bath|idle)\b/)
+  assert.match(cast('static'), /viewBox="0 0 900 156"/)
 })
 
 test('Yuzu streaming indicators use local selectors and animate only opacity and transform', () => {
@@ -97,10 +103,19 @@ test('All Yuzu presets have matching light and dark color roles', () => {
 })
 
 test('Pose transitions share a closed-eye frame', () => {
-  const sprite = cast(true)
-  assert.match(sprite, /viewBox="0 0 180 468" preserveAspectRatio="xMinYMin meet"/)
-  assert.equal(sprite.match(/translate\(90 452\)/g)?.length, 1)
-  assert.equal(sprite.match(/translate\(90 296\)/g)?.length, 1)
+  const idle = cast('idle')
+  const chat = cast('chat')
+  for (const sprite of [idle, chat]) {
+    assert.match(sprite, /viewBox="0 0 180 468" preserveAspectRatio="xMinYMin meet"/)
+    assert.equal(sprite.match(/translate\(90 452\)/g)?.length, 1)
+    assert.equal(sprite.match(/translate\(90 296\)/g)?.length, 1)
+  }
+  const blink = (sprite) => sprite.slice(sprite.indexOf('translate(90 452)'))
+  assert.equal(blink(chat), blink(idle))
+  assert.doesNotMatch(idle, /<style>|id="(?:specs|glass|eye|work|open|grin|tilt)"/)
+  assert.match(idle, /id="breath"/)
+  assert.match(idle, /rotate\(-4\)/)
+  assert.match(theme.css, /background-image:var\(--capy-active,var\(--capy-idle\)\)/)
   for (const name of states) {
     if (name === 'bath') continue
     assert.ok(theme.css.includes('--capy-pose:yuzu-' + name), name)
@@ -110,15 +125,28 @@ test('Pose transitions share a closed-eye frame', () => {
   }
   assert.match(
     theme.css,
-    /@media \(prefers-reduced-motion:no-preference\)[\s\S]*transition:background-size 0s linear 140ms/,
+    /@media \(prefers-reduced-motion:no-preference\)[\s\S]*transition:background-size 0s linear 140ms,background-image 0s linear 140ms/,
   )
-  assert.match(cast(false), /viewBox="0 0 900 156"/)
-  assert.doesNotMatch(cast(false), /<style>|id="half"/)
+  assert.match(cast('static'), /viewBox="0 0 900 156"/)
+  assert.doesNotMatch(cast('static'), /<style>|id="half"/)
+})
+
+test('The onsen applies opacity once and preserves the still steam and ripples', () => {
+  const winter = files.get('assets/onsen-winter.svg')
+  assert.equal(winter.match(/stroke-opacity="\.83"/g).length, 2)
+  for (const scene of [winter, files.get('assets/onsen.svg')]) {
+    const steam = scene.match(/<use href="#mist" opacity="\.29">[\s\S]*?<\/use>/g)
+    assert.equal(steam.length, 4)
+    for (const plume of steam) assert.match(plume, /values="0;\.29;\.2436;0"/)
+    assert.match(scene, /<use href="#wave" opacity="\.55">[\s\S]*?values="0;\.385;0"/)
+  }
 })
 
 test('Animation values and key times stay in sync', () => {
   for (const svg of [
-    cast(true),
+    cast('chat'),
+    cast('idle'),
+    single('bath'),
     files.get('assets/onsen.svg'),
     files.get('assets/onsen-winter.svg'),
   ]) {
@@ -138,7 +166,7 @@ test('Animation values and key times stay in sync', () => {
 })
 
 test('Animated SVG selects one pose at every Studio size', () => {
-  const sprite = cast(true)
+  const sprite = cast('chat')
   const rules = [
     ...sprite.matchAll(
       /min-aspect-ratio:(\d+)\/100\) and \(max-aspect-ratio:(\d+)\/100\)\{\.(\w+)\{display:inline\}/g,
@@ -147,9 +175,9 @@ test('Animated SVG selects one pose at every Studio size', () => {
   const [, start, step] = theme.css.match(
     /background-size:calc\((\d+)% \+ var\(--capy-column\) \* (\d+)%\) 300%/,
   )
-  assert.equal(rules.length, states.length - 1)
+  assert.equal(rules.length, states.length - 2)
   for (const [index, name] of states.entries()) {
-    if (name === 'bath') continue
+    if (name === 'bath' || name === 'idle') continue
     assert.ok(sprite.includes(`<g class="${name}" display="none">`))
     const width = Number(start) + index * Number(step)
     // Include small chat sizes and Studio close-ups with whole-pixel rounding.

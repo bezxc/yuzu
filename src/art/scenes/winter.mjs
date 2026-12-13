@@ -4,9 +4,10 @@ import { motion, pulse } from '../svg.mjs'
 function flakes(count, width, time, offset) {
   const d = Array.from(
     { length: count },
-    (_, i) => `M${65 + ((i * 211 + offset * 23) % 550)} ${(i * i * 11 + i * 17 + offset * 31) % 193}h.1`,
+    (_, i) =>
+      `M${65 + ((i * 211 + offset * 23) % 550)} ${(i * i * 11 + i * 17 + offset * 31) % 193}h.1`,
   ).join('')
-  return `<g stroke="#f1fbff" stroke-width="${width}" opacity=".83">
+  return `<g stroke="#f1fbff" stroke-width="${width}" stroke-opacity=".83">
     ${motion('translate', '0 0;13 48;0 96;-6 144;0 193', time, offset)}
     <path id="snow${count}" d="${d}"/><use href="#snow${count}" y="-193"/>
   </g>`

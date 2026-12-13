@@ -15,7 +15,7 @@ export const catalog = {
   options,
   states,
   accessories,
-  actors: { animated: cast(true), bath: single('bath'), static: cast(false) },
+  actors: { chat: cast('chat'), idle: cast('idle'), bath: single('bath'), static: cast('static') },
   scenes: Object.fromEntries(
     Object.keys(options.scene).map((scene) => [
       scene,

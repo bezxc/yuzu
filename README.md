@@ -112,7 +112,9 @@ To add a preset, edit [`options.mjs`](src/theme/options.mjs). To change how Yuzu
 
 The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The static theme and Studio thumbnails use the same layout.
 
-The animated theme uses a dedicated SVG for Yuzu in the onsen. The four chat poses share a separate strip that stacks the active pose, a half-blink and a shared closed-eye frame vertically. The image scales to fit its height. CSS varies the transparent space on its right so [SVG media queries](src/art/character/frames.mjs) can select a pose without drawing the other three. The width changes 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
+Sleeping Yuzu has his own SVG. It contains only his sleep movements and the blink frames. Typing, working and waving share a second strip. [SVG media queries](src/art/character/frames.mjs) select the pose using the width of the transparent margin. Both strips stack the main pose, a half-blink and the same closed-eye frame vertically. The image and its width switch together 140 ms into each 420 ms gesture, while Yuzu’s eyes are closed.
+
+The hot spring and bathing Yuzu use separate SVGs. Snow uses stroke opacity, and the steam and ripples include their opacity in the animation values. The base opacity keeps the same effects visible when motion is off.
 
 The streaming border and star animate opacity and scale. The indicators remain visible and still when motion is off. Studio reuses the most recent artwork when you change the accent or size. Dragging the size slider only updates the preview size until you release it.
 

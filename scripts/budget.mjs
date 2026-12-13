@@ -7,20 +7,21 @@ const { compose, cssLimit } = createThemeEngine(catalog)
 export function breakdown(css) {
   const base =
     catalog.shell.length + (css.includes('@keyframes yuzu-rim') ? catalog.signals.length : 0)
-  const images = [...css.matchAll(/--capy-(?:lake|cast|bath):(url\("[^"]+"\))/g)].map(
+  const images = [...css.matchAll(/--capy-(?:lake|cast|bath|idle):(url\("[^"]+"\))/g)].map(
     (m) => m[1].length,
   )
-  if (images.length !== 2 && images.length !== 5)
+  if (images.length !== 2 && images.length !== 6)
     throw new Error('Unexpected number of embedded images')
-  const [scene, actor, bath, stillScene, stillActor] =
-    images.length === 2 ? [0, 0, 0, ...images] : images
-  const styles = css.length - base - scene - actor - bath - stillScene - stillActor
+  const [scene, actor, bath, idle, stillScene, stillActor] =
+    images.length === 2 ? [0, 0, 0, 0, ...images] : images
+  const styles = css.length - base - scene - actor - bath - idle - stillScene - stillActor
   return {
     base,
     styles,
     scene,
     actor,
     bath,
+    idle,
     stillScene,
     stillActor,
     total: css.length,
