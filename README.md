@@ -9,7 +9,7 @@
 <p align="center">
   <a href="#install-a-theme"><strong>Install a theme</strong></a>
   &nbsp; · &nbsp;
-  <a href="#yuzu-studio"><strong>Customize Yuzu</strong></a>
+  <a href="https://bezxc.github.io/yuzu/"><strong>Open Yuzu Studio</strong></a>
   &nbsp; · &nbsp;
   <a href="#development">Build from source</a>
 </p>
@@ -42,17 +42,19 @@ Watch closely as he changes poses. He blinks to hide the switch between frames. 
 
 ## Yuzu Studio
 
-[**Get the standalone editor**](dist/studio.html) · [View the source](src/studio/app.mjs)
+[**Open Yuzu Studio in your browser**](https://bezxc.github.io/yuzu/) · [Offline version](dist/studio.html) · [View the source](src/studio/app.mjs)
 
-Use **Download raw file** (↓) to save `studio.html`, then open it in your browser. The editor runs locally in a single file. You can try it without installing Node.js or changing your current theme.
+Customize Yuzu in your browser, then click **Download theme** and import the JSON in T3 Code. The preview and export run on your device.
 
-[![Yuzu Studio showing the Sakura scene, five poses, accessory picker, animation controls, and accent colors](assets/studio-en.png)](dist/studio.html)
+[![Yuzu Studio showing the Sakura scene, five poses, accessory picker, animation controls, and accent colors](assets/studio-en.png)](https://bezxc.github.io/yuzu/)
 
 - **Set the scene.** Choose cherry blossoms or winter snow and toggle the falling petals or flakes.
 - **Dress Yuzu.** Try the mandarin, knit hat, frog hat, or folded bath towel. Click a pose and use the expand button for a closer look.
 - **Tune the theme.** Pick one of six accent colors, adjust Yuzu’s size above the message box, and slow down or turn off the animation.
 
-Click **Download theme** to export your JSON or **Reset** to return to Sakura. Your browser remembers your choices when it allows local storage for files.
+Click **Reset** to return to Sakura. Your browser remembers your choices when local storage is available.
+
+**Prefer to work offline?** Open the [standalone editor file](dist/studio.html) on GitHub, click **Download raw file** (↓), then open `studio.html` in your browser.
 
 ## Development
 
@@ -94,6 +96,10 @@ Studio uses the same theme generator as the build. Its smaller preview bypasses 
 </details>
 
 Edit the sources in [`src/`](src/), then run `npm run build` and `npm test`. Commit the regenerated SVGs, preset JSON files, and standalone Studio alongside your changes. The tests check the generated files, SVG references, reduced motion, and the 100,000-character CSS limit. The mock chat stays local.
+
+### GitHub Pages
+
+The [publishing workflow](.github/workflows/pages.yml) builds and tests Studio on changes to the editor or build on `main`. It copies `dist/studio.html` to `index.html` on the `gh-pages` branch. GitHub Pages serves the root of that branch. To rebuild the site manually, run **Publish Yuzu Studio** from the Actions tab.
 
 ## Credits and license
 

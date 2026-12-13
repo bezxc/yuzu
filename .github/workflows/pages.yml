@@ -1,0 +1,58 @@
+name: Publish Yuzu Studio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'dist/studio.html'
+      - 'package.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: yuzu-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm run build
+      - run: npm test
+      - name: Check out the Pages publishing branch
+        uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: site
+      - name: Publish the standalone editor
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp ../dist/studio.html index.html
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish Studio from ${GITHUB_SHA::7}"
+            git push origin HEAD:gh-pages
+          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            echo "Studio is already up to date."
+            exit 0
+          fi
+          # Pushes made with GITHUB_TOKEN do not trigger a branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

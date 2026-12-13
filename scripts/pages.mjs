@@ -36,6 +36,7 @@ export function studioPage(catalog) {
   )
   icons.logo = icon(catalog.accessories.orange, '-24 -43 48 48')
   return page('studio/index.html', {
+    STUDIO_ICON: icons.logo,
     STUDIO_CSS: source('studio/studio.css'),
     THEME_MODULE: source('theme/engine.mjs'),
     STUDIO_MODULE: source('studio/app.mjs'),
