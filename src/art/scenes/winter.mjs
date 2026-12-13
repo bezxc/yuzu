@@ -22,9 +22,11 @@ export const frost = {
   <path d="M-20-8Q-14-23 6-18Q13-18 17-11Q8-15 0-10L-8-12Z" fill="#ecf8ff"/>`,
 }
 
-export const chimney = `<path d="M503 72V53H513V76" fill="#28314d"/><path d="M502 54h12" stroke="#deeaff" stroke-width="4"/>
-<g opacity=".44">${motion('translate', '0 0;2 -5;0 0', 5)}${pulse('.3;.6;.3', 7)}
+export const chimney = `<path d="M503 72V53H513V76" fill="#28314d"/><path d="M502 54h12" stroke="#deeaff" stroke-width="4"/>`
+export const smoke = `<g opacity=".44">${motion('translate', '0 0;2 -5;0 0', 5)}${pulse('.3;.6;.3', 7)}
 <path d="M507 50C528 39 473 33 494 15C481 35 538 31 507 50" fill="#d4e4ff"/></g>`
+
+export const snowCap = 'M181 112Q193 96 205 100Q213 98 225 112Q201 106 181 112'
 
 // A small snow rabbit with two leaves for ears.
 export const winterBank = `<g transform="translate(537 146)">
@@ -33,4 +35,4 @@ export const winterBank = `<g transform="translate(537 146)">
   <path d="M-15-6Q-8-21 7-15Q0-15-8-7Z" fill="#fff"/>
   <path d="M-9-6h.1M4-6h.1" stroke="#b7404a" stroke-width="4"/>
 </g>
-<path d="M181 112Q193 96 205 100Q213 98 225 112Q201 106 181 112M102 112Q103 106 122 110Q127 103 135 111L161 124Q147 126 102 112" fill="#d6eafa"/>`
+<path d="${snowCap}M102 112Q103 106 122 110Q127 103 135 111L161 124Q147 126 102 112" fill="#d6eafa"/>`

@@ -127,7 +127,7 @@ export function actor(state, layer = inline, animated = true) {
   const effect = !animated && state === 'bath' ? '' : expression(state)
   return `<g transform="translate(90 140)">${body}${head}${paws(state, animated)}${effect}</g>`
 }
-export function single(state) {
+export function single(state, align) {
   const defs = {
     bath: openEyeDefs,
     idle: closedEyeDefs,
@@ -135,7 +135,7 @@ export function single(state) {
     busy: artDefs,
     happy: closedEyeDefs,
   }[state]
-  return svg('0 0 180 156', '<defs>' + defs + '</defs>' + actor(state))
+  return svg('0 0 180 156', '<defs>' + defs + '</defs>' + actor(state), align)
 }
 // Studio thumbnails, reduced motion and the contact sheet use a static layout.
 const at = (col, artwork) => `<g transform="translate(${180 * col} 0)">${artwork}</g>`

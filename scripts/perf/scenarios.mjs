@@ -17,9 +17,19 @@ export function scenarios(pose, options = {}) {
     return pose === 'busy' ? { full, frozen, artOnly } : { full, artOnly }
   }
   if (options.layers) {
-    const hide = (part) => ({ ...full, css: current + `html.dark{--capy-${part}:none!important}` })
+    const hide = (...parts) => ({
+      ...full,
+      css: current + `html.dark{${parts.map((part) => `--capy-${part}:none!important`).join(';')}}`,
+    })
     const noActor = hide(pose === 'busy' ? 'cast' : pose)
-    if (pose === 'bath') return { full, noActor, noScene: hide('lake') }
+    if (pose === 'bath')
+      return {
+        full,
+        noActor,
+        noScene: hide('lake', 'effects'),
+        noLandscape: hide('lake'),
+        noEffects: hide('effects'),
+      }
     if (pose === 'idle') return { full, noActor }
     return {
       full,
@@ -58,14 +68,20 @@ export function previewStatus() {
   const streaming = document.querySelector('.chat-markdown[data-streaming]')
   const host = document.querySelector('h1') || document.querySelector('form')
   const bath = host.matches('h1')
-  const hasArt = (pseudo) => {
+  const images = (pseudo) => {
     const style = getComputedStyle(host, pseudo)
-    return style.content !== 'none' && style.backgroundImage !== 'none'
+    if (style.content === 'none') return []
+    // Encoded SVG URLs contain commas. Match complete images, including hidden slots.
+    return style.backgroundImage.match(/url\("[^"]*"\)|none/g) ?? []
   }
+  const front = images(bath ? '::after' : '::before')
+  const back = bath ? images('::before') : []
+  const visible = (image) => Boolean(image && image !== 'none')
   return {
     visible: document.visibilityState === 'visible',
-    actor: hasArt(bath ? '::after' : '::before'),
-    scene: bath && hasArt('::before'),
+    actor: visible(front[0]),
+    scene: visible(back.at(-1)),
+    effects: visible(front[1] ?? (back.length > 1 ? back[0] : null)),
     rim: names.includes('yuzu-rim'),
     caret: names.includes('yuzu-spark'),
     steps: streaming ? window.streamSteps() : 0,
@@ -85,7 +101,8 @@ export function validatePreview(pose, name, scenario, status) {
   if (name === 'previous' || name === 'interface') return
   if (
     status.actor !== (name !== 'noActor') ||
-    status.scene !== (pose === 'bath' && name !== 'noScene')
+    status.scene !== (pose === 'bath' && name !== 'noScene' && name !== 'noLandscape') ||
+    (pose === 'bath' && status.effects !== (name !== 'noScene' && name !== 'noEffects'))
   )
     throw Error('Unexpected artwork for ' + name + ': ' + JSON.stringify(status))
 }

@@ -88,11 +88,10 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
   }
 
   $('#logo').src = icons.logo
-  options(
-    'scene',
-    choices.scene,
-    (key, name) => `<img alt="" src="${image(catalog.scenes[key].clear)}">${check}${name}`,
-  )
+  options('scene', choices.scene, (key, name) => {
+    const { clear, landscape } = catalog.scenes[key]
+    return `<img alt="" src="${image(clear)}" style='background-image:url("${image(landscape)}")'>${check}${name}`
+  })
   options('hat', choices.hat, (key, name) => `<img alt="" src="${icons[key]}">${name}`)
   options('speed', choices.speed, (_, text) => text)
   options('accent', choices.accent, () => check)

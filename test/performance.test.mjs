@@ -58,11 +58,11 @@ test('Median handles even and odd sample sizes and missing memory readings', () 
 
 test('The interface comparison leaves scene and character artwork unchanged', () => {
   const { full, frozen, artOnly } = scenarios('busy', { compareInterface: true })
-  const art = (css) => css.match(/--capy-(?:lake|bath|cast|idle):url[^\n]+/g)
+  const art = (css) => css.match(/--capy-(?:lake|effects|bath|cast|idle):url[^\n]+/g)
   assert.ok(full.css.startsWith(catalog.shell))
   assert.ok(frozen.css.startsWith(full.css))
   assert.doesNotMatch(artOnly.css, /yuzu-rim|yuzu-spark|--yuzu-accent/)
-  assert.equal(art(full.css).length, 6)
+  assert.equal(art(full.css).length, 7)
   assert.deepEqual(art(artOnly.css), art(full.css))
   assert.equal(scenarios('idle', { compareInterface: true }).frozen, undefined)
 })
@@ -79,8 +79,13 @@ test('The busy benchmark rejects a missing caret, a stalled stream or an unexpec
 })
 
 test('Layer controls independently hide the character and the landscape', () => {
-  const { noActor, noScene } = scenarios('bath', { layers: true })
-  const status = { visible: true, actor: false, scene: true }
+  const { noActor, noScene, noLandscape, noEffects } = scenarios('bath', { layers: true })
+  const status = { visible: true, actor: false, scene: true, effects: true }
+  validatePreview('bath', 'noLandscape', noLandscape, { ...status, actor: true, scene: false })
+  validatePreview('bath', 'noEffects', noEffects, { ...status, actor: true, effects: false })
+  assert.match(noScene.css, /--capy-effects:none!important/)
+  assert.match(noEffects.css, /--capy-effects:none!important/)
+  assert.match(noLandscape.css, /--capy-lake:none!important/)
   validatePreview('bath', 'noActor', noActor, status)
   assert.throws(() => validatePreview('bath', 'noScene', noScene, status), /artwork/)
   assert.match(noActor.css, /--capy-bath:none!important/)

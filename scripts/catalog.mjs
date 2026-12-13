@@ -15,11 +15,16 @@ export const catalog = {
   options,
   states,
   accessories,
-  actors: { chat: cast('chat'), idle: cast('idle'), bath: single('bath'), static: cast('static') },
+  actors: {
+    chat: cast('chat'),
+    idle: cast('idle'),
+    bath: single('bath', 'none'),
+    static: cast('static'),
+  },
   scenes: Object.fromEntries(
-    Object.keys(options.scene).map((scene) => [
-      scene,
-      { weather: onsen(scene, true), clear: onsen(scene, false) },
-    ]),
+    Object.keys(options.scene).map((scene) => {
+      const { landscape, effects } = onsen(scene, true)
+      return [scene, { landscape, weather: effects, clear: onsen(scene, false).effects }]
+    }),
   ),
 }

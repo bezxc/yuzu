@@ -48,7 +48,7 @@ export function createThemeEngine(catalog) {
     const key = [scene, weather, hat, speed].join('/')
     if (lastArt?.key === key) return lastArt
     const { scenes } = catalog
-    const sceneArt = scenes[scene][weather ? 'weather' : 'clear']
+    const effects = scenes[scene][weather ? 'weather' : 'clear']
     const animated = speed !== 'off'
     const vars = (reduce) => {
       const actorArt = sprite(config, reduce ? 'static' : 'chat')
@@ -61,7 +61,7 @@ export function createThemeEngine(catalog) {
           )
         return encode(asset)
       }
-      const images = { lake: sceneArt, cast: actorArt }
+      const images = { effects, cast: actorArt }
       if (!reduce) {
         images.bath = sprite(config, 'bath')
         images.idle = sprite(config, 'idle')
@@ -70,7 +70,7 @@ export function createThemeEngine(catalog) {
         .map(([name, asset]) => `--capy-${name}:${format(asset)};`)
         .join('\n')
     }
-    const images = vars(!animated)
+    const images = `--capy-lake:${encode(scenes[scene].landscape)};\n` + vars(!animated)
     const reducedImages = animated ? vars(true) : null
     lastArt = { key, images, reducedImages }
     return lastArt

@@ -81,7 +81,7 @@ Run `npm run perf` with Google Chrome installed. Set `CHROME_PATH` if Chrome is 
 | --- | --- |
 | `npm run perf -- --interface` | Full theme and the same artwork on the plain mock chat. During streaming, `frozen` keeps the Yuzu interface and pauses the border and star animations. |
 | `npm run perf -- --layers --pose busy` | Full theme, hidden character, both effects static, static border only, static star only. |
-| `npm run perf -- --layers --pose bath` | Full theme, hidden character, hidden landscape. |
+| `npm run perf -- --layers --pose bath` | Full theme, hidden character, character alone, hidden landscape, hidden effects. |
 | `npm run perf -- --layers --pose idle` | Sleeping Yuzu and the same chat with the character hidden. |
 
 The default run covers `idle`, `busy` and `bath`. Use `--pose` for one pose. During `busy`, the benchmark updates a child element in the response every 80 ms and checks that the expected animations run. Older results with a fixed text node omitted the streaming caret. Results describe a local preview. The full T3 Code conversation and model inference run outside this benchmark.
@@ -114,7 +114,9 @@ The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order
 
 Sleeping Yuzu has his own SVG. It contains only his sleep movements and the blink frames. Typing, working and waving share a second strip. [SVG media queries](src/art/character/frames.mjs) select the pose using the width of the transparent margin. Both strips stack the main pose, a half-blink and the same closed-eye frame vertically. The image and its width switch together 140 ms into each 420 ms gesture, while Yuzu’s eyes are closed.
 
-The hot spring and bathing Yuzu use separate SVGs. Snow uses stroke opacity, and the steam and ripples include their opacity in the animation values. The base opacity keeps the same effects visible when motion is off.
+The hot spring uses two layers on the welcome heading. The static landscape sits behind the animated effects and bathing Yuzu. Both scene images use a 680 × 240 viewBox. When editing the shore, trees or lantern, check the [clipping paths](src/art/scenes/onsen.mjs) that keep reflections in the water and clouds behind the ridge. The standalone artwork combines both layers in their original drawing order.
+
+The theme embeds the landscape once. With motion off or reduced, the same landscape gets a still copy of the effects and the bathing pose from the static strip.
 
 The streaming border and star animate opacity and scale. The indicators remain visible and still when motion is off. Studio reuses the most recent artwork when you change the accent or size. Dragging the size slider only updates the preview size until you release it.
 

@@ -26,7 +26,7 @@ test('The small Studio frame gets the same art without the T3 window height cuto
   assert.match(theme.css, /min-height:440px/)
   assert.match(theme.css, /max-height:555px/)
   assert.doesNotMatch(embedded, /min-height:440px|max-height:555px/)
-  const images = (css) => css.match(/--capy-(?:lake|cast|bath|idle):url[^\n]+/g)
+  const images = (css) => css.match(/--capy-(?:lake|effects|cast|bath|idle):url[^\n]+/g)
   assert.deepEqual(images(embedded), images(theme.css))
 })
 
@@ -72,8 +72,8 @@ test('All Studio exports fit the T3 Code CSS budget across sizes and accents', (
   assert.ok(largest.total <= cssLimit, JSON.stringify(largest))
   assert.equal(largest.free, cssLimit - largest.total)
   const off = breakdown(compose({ speed: 'off' }).theme.css)
-  assert.equal(off.scene + off.actor + off.bath + off.idle, 0)
-  assert.ok(off.stillActor > 0 && off.stillScene > 0)
+  assert.equal(off.effects + off.actor + off.bath + off.idle, 0)
+  assert.ok(off.stillActor > 0 && off.landscape > 0 && off.stillEffects > 0)
 })
 
 test('Each export includes only the selected scene, weather, accessory and motion', () => {
@@ -83,13 +83,17 @@ test('Each export includes only the selected scene, weather, accessory and motio
     const { css } = compose(config).theme
     assert.ok(css.includes('clamp(49px,7.3vh,70px) * 1.4'))
     const art = [
-      ...css.matchAll(/--capy-(?:lake|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g),
+      ...css.matchAll(
+        /--capy-(?:lake|effects|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g,
+      ),
     ].map((m) => decodeURIComponent(m[1]).replaceAll("'", '"'))
-    assert.equal(art.length, speed === 'off' ? 2 : 6)
-    const [lake, actor, bath, idle] = art
+    assert.equal(art.length, speed === 'off' ? 3 : 7)
+    const [lake, effects, actor, bath, idle] = art
+    assert.doesNotMatch(lake, /<animate|#mist|#citrus|#snow/)
+    assert.doesNotMatch(effects, /#pine|#roof|#stone|#screen/)
     assert.equal(lake.includes('id="sakura"'), scene === 'sakura')
-    assert.equal(lake.includes('id="snow53"'), scene === 'winter' && weather)
-    assert.equal(lake.includes('#ffb4bc'), scene === 'sakura' && weather)
+    assert.equal(effects.includes('id="snow53"'), scene === 'winter' && weather)
+    assert.equal(effects.includes('#ffb4bc'), scene === 'sakura' && weather)
     const expected = scene === 'winter' && hat === 'orange' ? 'frosted' : hat
     assert.equal(actor.includes('id="orange"'), hat === 'orange')
     assert.doesNotMatch(art.at(-1), /id="breath"|id="tilt"|id="blink"|<g opacity="0"/)
@@ -102,7 +106,7 @@ test('Each export includes only the selected scene, weather, accessory and motio
     for (const svg of art.slice(-2)) assert.doesNotMatch(svg, /<animate/)
     if (speed === 'off') assert.doesNotMatch(css, /@keyframes yuzu-/)
     if (speed === 'slow') {
-      assert.ok(lake.includes('dur="6.93s"'))
+      assert.ok(effects.includes('dur="6.93s"'))
       assert.ok(bath.includes('dur="19.8s"'))
       assert.ok(idle.includes('dur="7.755s"'))
     }

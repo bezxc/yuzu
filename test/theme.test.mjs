@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { files, themes, preview } from '../scripts/artifacts.mjs'
 import { states, actor, sheet, cast, single } from '../src/art/character/actor.mjs'
+import { onsen } from '../src/art/scenes/onsen.mjs'
 
 const theme = themes.get('space-capybara-yuzu.json')
 
@@ -33,7 +34,7 @@ test('SVG layers reference existing IDs', () => {
   }
 })
 
-test('Normal and reduced motion use separate embedded SVGs', () => {
+test('Normal and reduced motion share only the static landscape', () => {
   const [normal, reduced] = theme.css
     .split('/* Yuzu artwork */')[1]
     .split('@media (prefers-reduced-motion:reduce)')
@@ -42,27 +43,49 @@ test('Normal and reduced motion use separate embedded SVGs', () => {
     [reduced, false],
   ]) {
     const assets = [
-      ...css.matchAll(/--capy-(lake|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g),
+      ...css.matchAll(
+        /--capy-(lake|effects|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g,
+      ),
     ]
     assert.deepEqual(
       assets.map((m) => m[1]),
-      animated ? ['lake', 'cast', 'bath', 'idle'] : ['lake', 'cast'],
+      animated ? ['lake', 'effects', 'cast', 'bath', 'idle'] : ['effects', 'cast'],
     )
     for (const [, name, source] of assets) {
       const svg = decodeURIComponent(source)
       assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), name)
-      assert.equal(svg.includes('<animate'), animated, name)
+      assert.equal(svg.includes('<animate'), animated && name !== 'lake', name)
     }
   }
   assert.ok(theme.css.length <= 100_000)
   assert.doesNotMatch(theme.css, /@import|image-set\(|url\(\s*["']?(?:https?:|file:|\/\/)/i)
 })
 
+test('The effects layer preserves the standalone animation tracks and their timing', () => {
+  const tracks = (svg) => svg.match(/<animate[^>]+\/>/g)
+  for (const scene of ['winter', 'sakura']) {
+    const { landscape } = onsen(scene, true)
+    assert.doesNotMatch(landscape, /<animate/)
+    for (const weather of [false, true]) {
+      const layers = onsen(scene, weather)
+      assert.equal(layers.landscape, landscape)
+      assert.deepEqual(tracks(layers.effects), tracks(layers.complete))
+      for (const svg of Object.values(layers)) {
+        assert.match(svg, /viewBox="0 0 680 240"/)
+        const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
+        assert.equal(new Set(ids).size, ids.length)
+        for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([^")]+)/g))
+          assert.ok(ids.includes(id), scene + ' → #' + id)
+      }
+    }
+  }
+})
+
 test('The bath uses only its own animation and the chat strip omits it', () => {
   const [, encoded] = theme.css.match(/--capy-bath:url\("data:image\/svg\+xml,([^"]+)"\)/)
   const bath = decodeURIComponent(encoded).replaceAll("'", '"')
-  assert.equal(bath, single('bath').replace(/\s+/g, ' ').replace(/> </g, '><'))
-  assert.match(theme.css, /::after\{background-image:var\(--capy-bath\);background-size:100% 100%/)
+  assert.equal(bath, single('bath', 'none').replace(/\s+/g, ' ').replace(/> </g, '><'))
+  assert.match(theme.css, /background-image:var\(--capy-bath\),var\(--capy-effects\)/)
   assert.doesNotMatch(bath, /id="(?:glass|specs)"/)
   assert.doesNotMatch(cast('chat'), /\b(?:bath|idle)\b/)
   assert.match(cast('static'), /viewBox="0 0 900 156"/)
