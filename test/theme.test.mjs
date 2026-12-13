@@ -80,6 +80,20 @@ test('The bath uses only its own animation and the chat strip omits it', () => {
   assert.match(cast('static'), /viewBox="0 0 900 156"/)
 })
 
+test('Question drawers keep their own surfaces and focus replaces the busy frame', () => {
+  const ui = theme.css.split('/* Yuzu artwork */')[0]
+  const rules = ui.split('\n').filter((line) => line.includes('[data-slot="composer-host"]'))
+  const surface = '[data-chat-composer-main-surface]'
+  const frames = rules.filter((rule) => !rule.includes(surface))
+  for (const rule of frames) {
+    assert.match(rule, /:not\(:has\([^)]*data-composer-banner-surface="attached"/)
+    assert.ok(rule.includes('[data-chat-composer-top-drawer]'))
+  }
+  assert.ok(rules.some((rule) => rule.includes(surface + ':focus-within::after')))
+  assert.match(frames.join('\n'), /:not\(:focus-within\)::after\{animation:yuzu-rim /)
+  assert.doesNotMatch(frames.join('\n'), /outline-offset|:focus-within\{outline:/)
+})
+
 test('Yuzu streaming indicators use local selectors and animate only opacity and transform', () => {
   const ui = theme.css.split('/* Yuzu artwork */')[0]
   assert.match(ui, /@media [^{]*prefers-reduced-motion:no-preference/)

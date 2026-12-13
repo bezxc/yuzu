@@ -2,8 +2,12 @@ import { palettes } from './palette.mjs'
 import { busy, streaming } from './selectors.mjs'
 
 const ink = palettes.dark
-const composer = '.dark [data-slot="composer-host"]'
-const rim = `.dark ${busy} [data-slot="composer-host"]::after`
+// T3 moves its frame from the host to the input when a drawer is attached.
+// Leave the inset question card and the overlap between the two surfaces intact.
+const host = '[data-slot="composer-host"]'
+const attached = ':has([data-composer-banner-surface="attached"],[data-chat-composer-top-drawer])'
+const card = `${host}:not(${attached})`
+const rim = `.dark ${busy} ${card}:not(:focus-within)::after`
 const spark = `.dark ${streaming}>:last-child::after`
 
 // Surfaces use T3 Code's color roles. CSS adds the touches specific to Yuzu.
@@ -14,15 +18,18 @@ export const shell = `@media (forced-colors:none){
 .dark .chat-markdown :not(pre)>code{background:${ink.surfaceRaised};border-radius:.32em;padding:.1em .3em}
 .dark .chat-markdown blockquote{border-inline-start:2px solid var(--yuzu-accent);color:var(--yuzu-quiet)}
 .dark .composer-tiptap{caret-color:var(--yuzu-accent)}
-${composer}{
-  position:relative;border-radius:18px;background:${ink.surface};
-  box-shadow:0 0 0 1px ${ink.border},0 5px 16px #08081033
+.dark ${card}{
+  position:relative;border-radius:18px;background:${ink.surface};box-shadow:0 5px 16px #08081033
 }
-${composer}:focus-within{outline:2px solid var(--yuzu-accent);outline-offset:2px}
-${rim}{
+.dark ${card}::after{
   content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;
-  box-shadow:inset 0 0 0 1px var(--yuzu-accent);opacity:.72
+  border:1px solid ${ink.border};box-shadow:none
 }
+.dark ${card}:focus-within::after{inset:-2px;border:2px solid var(--yuzu-accent)}
+.dark ${host}${attached} [data-chat-composer-main-surface]:focus-within::after{
+  border:2px solid var(--yuzu-accent);box-shadow:none
+}
+${rim}{border-color:var(--yuzu-accent);opacity:.72}
 ${spark}{
   content:"";display:inline-block;width:.78em;aspect-ratio:1;margin-inline-start:.35em;
   vertical-align:middle;background:var(--yuzu-accent);
