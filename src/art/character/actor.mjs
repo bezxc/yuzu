@@ -1,11 +1,11 @@
-import { motion as move, pulse, svg } from '../svg.mjs'
-import { artDefs } from './model.mjs'
+import { motion as move, pulse, svg, use } from '../svg.mjs'
+import { artDefs, sniff } from './model.mjs'
 
-const use = (id, x = 0, y = 0) => `<use href="#${id}" x="${x}" y="${y}"/>`
+const tiltPeriod = 9.3
 const swing = (angle, time, delay, x, y) =>
   move(
     'rotate',
-    [0, 0, angle, -angle * 0.3, 0, 0].map((a) => a + ' ' + x + ' ' + y).join(';'),
+    [0, 0, angle, (-angle * 3) / 10, 0, 0].map((a) => a + ' ' + x + ' ' + y).join(';'),
     time,
     delay,
     '0;.63;.68;.74;.80;1',
@@ -22,27 +22,31 @@ const napEyes = `<path fill="none" stroke="#43262a" stroke-width="4" d="M-44-53q
 const laugh = `<path fill="none" stroke="#43262a" stroke-width="4" d="M-44-50q8-11 16 0M18-50q9-11 18 0"/>`
 const steamHeart = `<path fill="#ff91a2" d="M0 9C-24-4-7-18 0-7C8-18 22-4 0 9"/>`
 const kiss = `<g transform="translate(63 -98)"><g opacity=".86">${move('translate', '0 8;0 0;4 -7;7 -13', 2.45)}${pulse('0;1;1;0', 2.45)}${steamHeart}</g></g>`
-const head = `<g transform="translate(-37 -81) scale(.86)"><g>${swing(-23, 6, 1, 1, 8)}${use('ear-shape')}</g></g>
-    <g transform="translate(36 -80) scale(-.87 .87)"><g>${swing(-25, 7, 3, 1, 8)}${use('ear-shape')}</g></g>
+const head = `<g transform="translate(-37 -81) scale(.86)"><g>${swing(-19, 6.4, 1, 1, 8)}${use('ear-shape')}</g></g>
+    <g transform="translate(36 -80) scale(-.87 .87)"><g>${swing(-24, 7.3, 2.8, 1, 8)}${use('ear-shape')}</g></g>
     ${use('fur')}`
 const muzzle = (smile) =>
-  `<g transform="translate(1 4) scale(1.09 1.09)"><g>${move('translate', '0 0;0 0;0 -1.6;0 0;0 -1.1;0 0;0 0', 5.9, 1, '0;.37;.4;.44;.47;.51;1')}${use('nose')}${smile}</g></g>`
-const crown = (busy) => `<ellipse cx="-5" cy="-93" rx="20" ry="3.5" fill="#803728" opacity=".34"/>
-    <g transform="translate(-5 -92)"><g>${move('rotate', '-4;3;-4', busy ? 2.2 : 5.7)}${use('fruit')}</g></g>`
+  `<g transform="translate(1 4) scale(1.09)"><g>${sniff(1)}${use('nose')}${smile}</g></g>`
+// The accessory trails the tilt, then rocks back once on its own pivot.
+const crown = (
+  curious,
+) => `<ellipse cx="-5" cy="-93" rx="20" ry="3.5" fill="#803728" opacity=".34"/>
+    <g transform="translate(-5 -92)"><g>${move('rotate', curious ? '0;0;5;-3;1;0' : '0;0;-3;2;-1;0', tiltPeriod, 1, '0;.63;.68;.75;.81;1')}${use('fruit')}</g></g>`
 const inline = (_, content) => content
-function face(state, layer) {
-  const bath = state === 'bath',
+function face(state, layer, animated) {
+  const bath = animated && state === 'bath',
     idle = state === 'idle',
     busy = state === 'busy',
     happy = state === 'happy'
   const open = layer('open', awakeEyes)
+  const curious = animated && state === 'awake'
   const eyes = idle
     ? napEyes
     : happy
       ? laugh
       : bath
-        ? `<g>${pulse('1;1;0;0;1;1', 12, 0).replace('repeatCount', 'keyTimes="0;.48;.50;.84;.86;1" repeatCount')}${open}</g>
-   <g opacity="0">${pulse('0;0;1;1;0;0', 12, 0).replace('repeatCount', 'keyTimes="0;.48;.50;.84;.86;1" repeatCount')}${napEyes}</g>`
+        ? `<g>${pulse('1;1;0;0;1;1', 12, 0, '0;.48;.50;.84;.86;1')}${open}</g>
+   <g opacity="0">${pulse('0;0;1;1;0;0', 12, 0, '0;.48;.50;.84;.86;1')}${napEyes}</g>`
         : open
   const smile = happy
     ? `<path d="M-17-28Q-7-24 3-28Q2-16-6-16Q-15-16-17-28" fill="#421f29"/><path d="M-13-20Q-7-26 0-20Q-6-13-13-20" fill="#ff9b94"/>`
@@ -51,22 +55,32 @@ function face(state, layer) {
     ${layer('head', head)}
     ${layer(happy ? 'grin' : 'muzzle', muzzle(smile))}
     ${eyes}${busy ? use('specs') : ''}
-    ${layer(busy ? 'quick' : 'crown', crown(busy))}
+    ${layer(curious ? 'tilt' : 'crown', crown(curious))}
   </g>`
 }
-function paws(state) {
-  return [-39, 36]
-    .map((x, i) => {
-      const wave = state === 'happy' && i === 1,
-        busy = state === 'busy'
-      const lift = wave
-        ? move('translate', '0 -4;10 -18;7 -16;11 -18;0 -4;0 -4', 2.6, 0.6)
-        : busy
-          ? move('translate', '0 0;0 -6;0 0;0 0;0 -4;0 0;0 0', 1.72, 0.35 * i, '0;.12;.21;.33;.47;.56;1')
-          : ''
-      return `<g transform="translate(${x} 0)"><g>${lift}${wave ? '<path d="M0 9V0" fill="none" stroke="#a9623b" stroke-width="18"/>' : ''}${use('paw-shape')}</g></g>`
-    })
-    .join('')
+function paws(state, animated) {
+  if (state === 'happy') {
+    const wave = move('rotate', '0;28;-9;25;-5;0;0', 2.9, 0.6, '0;.16;.29;.42;.56;.7;1')
+    return `${use('paw-shape', -39)}<g transform="translate(43 -1)"><g>${wave}
+      <path d="M-9-13Q-12 5 0 5T9-13" fill="#ad613d" stroke="#532831" stroke-width="2.8"/>
+      <path d="M-13-15Q-14-26-8-26Q-1-34 7-27Q15-26 13-15Q12-4 0-5Q-11-4-13-15Z" fill="url(#paw)" stroke="#532831" stroke-width="2.8"/>
+      <g fill="#803e37"><ellipse cy="-13" rx="6" ry="4"/><path d="M-7-20v.1M0-23v.1M7-20v.1" stroke="#803e37" stroke-width="4.6"/></g>
+    </g></g>`
+  }
+  if (state === 'busy' && animated)
+    return [-39, 36]
+      .map((x, i) => {
+        const tap = move(
+          'translate',
+          '0 0;-1 -5;0 1;0 0;0 0;1 -3;0 1;0 0;0 0',
+          1.98,
+          i * 0.26,
+          '0;.09;.16;.2;.35;.45;.51;.56;1',
+        )
+        return `<g>${tap}${use('paw-shape', x)}</g>`
+      })
+      .join('')
+  return use('paw-shape', -39) + use('paw-shape', 36)
 }
 function expression(state) {
   if (state === 'idle')
@@ -89,21 +103,33 @@ function expression(state) {
     .join('')
 }
 export const states = ['bath', 'idle', 'awake', 'busy', 'happy']
-export function actor(state, layer = inline) {
-  const idle = state === 'idle',
-    busy = state === 'busy'
-  return `<g transform="translate(90 140)">
-    ${use('body')}
-    <g>${move('translate', idle ? '0 2;0 5;0 2' : '0 0;0 2.6;0 0', busy ? 2.5 : 4.7)}
-      <g transform="rotate(${idle ? -7 : 0} 0 -12)"><g>${swing(state === 'awake' ? -7 : 3, 9.3, 1, 0, -13)}${face(state, layer)}</g></g>
-    </g>
-    ${paws(state)}${expression(state)}
-  </g>`
+export function actor(state, layer = inline, animated = true) {
+  const idle = state === 'idle'
+  const busy = state === 'busy'
+  let body = use('body')
+  let head = face(state, layer, animated)
+  if (animated) {
+    // Expand from the waterline. The shoulders lead the head by a fraction of a breath.
+    const period = busy ? 3.2 : 4.7
+    const breath = move('scale', '1;1.006 1.03;1.018 1.08;1.014 1.06;1.004 1.02;1', period, 0.18)
+    body = layer(busy ? 'work' : 'breath', `<g>${breath}${body}</g>`)
+    const bob = move(
+      'translate',
+      idle ? '0 5;0 4;0 1;0 2;0 4;0 5' : '0 3;0 2;0 0;0 .7;0 2.5;0 3',
+      period,
+    )
+    const tilt = swing(state === 'awake' ? -6 : 3, tiltPeriod, 1, 0, -13)
+    head = `<g>${bob}<g>${tilt}${head}</g></g>`
+  }
+  if (idle) head = `<g transform="rotate(-7 0 -12)">${head}</g>`
+  const effect = !animated && state === 'bath' ? '' : expression(state)
+  return `<g transform="translate(90 140)">${body}${head}${paws(state, animated)}${effect}</g>`
 }
 export const single = (state) => svg('0 0 180 156', '<defs>' + artDefs + '</defs>' + actor(state))
 // The contact sheet stays a single row. The animated theme uses two extra
 // rows so the column can change while every pose shows the same blink.
-const at = (col, row, artwork) => `<g transform="translate(${180 * col} ${156 * row})">${artwork}</g>`
+const at = (col, row, artwork) =>
+  `<g transform="translate(${180 * col} ${156 * row})">${artwork}</g>`
 
 function between(state) {
   const drowsy = state === 'idle'
@@ -116,10 +142,10 @@ function between(state) {
     ${use('body')}
     <g transform="translate(0 3) rotate(${drowsy ? -4 : 0})">
       ${use('head')}${use('muzzle')}${eyes}
-      ${state === 'busy' ? '<use href="#specs" y="6" opacity=".58"/>' : ''}
+      ${state === 'busy' ? '<use href="#specs" y="10" opacity=".76"/>' : ''}
       ${use('crown')}
     </g>
-    ${use('paw-shape', -39)}${state === 'happy' ? use('paw-shape', 41, -8) : use('paw-shape', 36)}
+    ${use('paw-shape', -39)}${state === 'happy' ? use('paw-shape', 42, -9) : use('paw-shape', 36)}
   </g>`
 }
 
@@ -132,7 +158,7 @@ export function cast(animated) {
     shared.set(id, content)
     return use(id)
   }
-  const main = states.map((s, i) => at(i, 0, actor(s, layer))).join('')
+  const main = states.map((s, i) => at(i, 0, actor(s, layer, animated))).join('')
   let rows = ''
   if (animated) {
     layer(
@@ -141,8 +167,11 @@ export function cast(animated) {
       ${use('head')}${use('muzzle')}${napEyes}${use('crown')}
     </g>${use('paw-shape', -39)}${use('paw-shape', 36)}</g>`,
     )
-    rows = states.map((s, i) => at(i, 1, between(s)) + at(i, 2, use('blink'))).join('')
+    rows = states.map((s, i) => at(i, 1, between(s)) + use('blink', i * 180, 312)).join('')
   }
   const layers = [...shared].map(([id, content]) => `<g id="${id}">${content}</g>`).join('')
-  return svg('0 0 900 ' + (animated ? 468 : 156), '<defs>' + artDefs + layers + '</defs>' + main + rows)
+  return svg(
+    '0 0 900 ' + (animated ? 468 : 156),
+    '<defs>' + artDefs + layers + '</defs>' + main + rows,
+  )
 }

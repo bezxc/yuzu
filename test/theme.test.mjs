@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { files, themes, preview } from '../scripts/artifacts.mjs'
 import { states, actor, sheet, cast } from '../src/art/character/actor.mjs'
+import { use } from '../src/art/svg.mjs'
 
 const theme = themes.get('space-capybara-yuzu.json')
 
@@ -61,10 +62,12 @@ test('Pose transitions share a closed-eye frame', () => {
   assert.match(sprite, /viewBox="0 0 900 468"/)
   for (const [index, name] of states.entries()) {
     assert.ok(sprite.includes('translate(' + 180 * index + ' 156)">'), name)
-    assert.ok(sprite.includes('translate(' + 180 * index + ' 312)"><use href="#blink"'), name)
+    assert.ok(sprite.includes(use('blink', 180 * index, 312)), name)
     if (name === 'bath') continue
     assert.ok(theme.css.includes('--capy-pose:yuzu-' + name), name)
-    assert.ok(theme.css.includes('@keyframes yuzu-' + name + '{'), name)
+    const keyframes = theme.css.split('@keyframes yuzu-' + name + '{')[1].split('\n}')[0]
+    assert.match(keyframes, /17%,50%\{--capy-row:50%\}/)
+    assert.match(keyframes, /32%\{--capy-row:100%/)
   }
   assert.match(
     theme.css,
@@ -72,4 +75,25 @@ test('Pose transitions share a closed-eye frame', () => {
   )
   assert.match(cast(false), /viewBox="0 0 900 156"/)
   assert.doesNotMatch(cast(false), /href="#blink"/)
+})
+
+test('Animation values and key times stay in sync', () => {
+  for (const svg of [
+    cast(true),
+    files.get('assets/onsen.svg'),
+    files.get('assets/onsen-winter.svg'),
+  ]) {
+    for (const [tag, values, keys] of svg.matchAll(
+      /<animate[^>]*values="([^"]+)"[^>]*keyTimes="([^"]+)"[^>]*>/g,
+    )) {
+      const times = keys.split(';').map(Number)
+      assert.equal(times.length, values.split(';').length, tag)
+      assert.equal(times[0], 0, tag)
+      assert.equal(times.at(-1), 1, tag)
+      assert.ok(
+        times.slice(1).every((time, i) => time > times[i]),
+        tag,
+      )
+    }
+  }
 })

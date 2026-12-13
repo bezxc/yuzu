@@ -38,7 +38,7 @@ Each JSON includes the colors, styles, and artwork. Once imported, Yuzu works of
 
 Yuzu moves from the hot spring to the edge of your message box. Leave it empty and he dozes off. Hover to get a wave, start typing to wake him up, or send a prompt to see him put on his glasses while the agent works.
 
-Watch closely as he changes poses. He blinks to hide the switch between frames. If you prefer a quieter companion, Yuzu follows your system’s **Reduced Motion** setting and keeps all five poses.
+Watch his whiskers twitch when he sniffs. His paws tap in turn as he works, and you can see the pads on his raised paw when he waves. A blink hides the switch between poses. If you prefer a quieter companion, Yuzu follows your system’s **Reduced Motion** setting and keeps all five poses.
 
 ## Yuzu Studio
 
@@ -68,6 +68,8 @@ npm test
 ```
 
 Open `dist/studio.html` to customize the theme or `dist/preview.html` to test typing and pose changes in a mock chat. On macOS, `npm run studio` and `npm run preview` build and open the corresponding page.
+
+Run `npm run budget` to see how much CSS each preset uses and which combination of Studio settings takes the most space. The report counts the encoded scene and character separately for animated and reduced motion.
 
 For a faster edit cycle, run `npm run dev` and refresh the page after each rebuild.
 

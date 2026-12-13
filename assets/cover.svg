@@ -3,21 +3,26 @@
     <linearGradient id="sky" x2="1" y2=".5">
       <stop stop-color="#181926"/><stop offset=".58" stop-color="#101626"/><stop offset="1" stop-color="#101115"/>
     </linearGradient>
-    <radialGradient cx="37%" cy="18%" r="74%" id="coat" ><stop offset="0" stop-color="#ffd894" /><stop offset="0.3333333333333333" stop-color="#e9a563" /><stop offset="0.6666666666666666" stop-color="#bd6e43" /><stop offset="1" stop-color="#915039" /></radialGradient><radialGradient cx="48%" cy="45%" r="74%" id="ear" ><stop offset="0" stop-color="#ed9781" /><stop offset="0.5" stop-color="#9e4738" /><stop offset="1" stop-color="#693633" /></radialGradient><radialGradient cx="46%" cy="15%" r="74%" id="snout" ><stop offset="0" stop-color="#c08155" /><stop offset="0.5" stop-color="#a55e3c" /><stop offset="1" stop-color="#80412f" /></radialGradient><radialGradient cx="32%" cy="18%" r="74%" id="orange" ><stop offset="0" stop-color="#ffe485" /><stop offset="0.3333333333333333" stop-color="#ffae27" /><stop offset="0.6666666666666666" stop-color="#f9731e" /><stop offset="1" stop-color="#d74a13" /></radialGradient><radialGradient cx="50%" cy="50%" r="74%" id="pink" ><stop offset="0" stop-color="#ff9279" /><stop offset="1" stop-color="#ff8670" stop-opacity="00"/></radialGradient><linearGradient id="pupil" x2=".16" y2="1"><stop offset="0" stop-color="#361d26" /><stop offset="0.5" stop-color="#411f22" /><stop offset="1" stop-color="#8e4933" /></linearGradient><linearGradient id="paw" x2=".16" y2="1"><stop offset="0" stop-color="#ffe1a3" /><stop offset="0.5" stop-color="#e7a261" /><stop offset="1" stop-color="#a95936" /></linearGradient><linearGradient id="glass" x2=".16" y2="1"><stop offset="0" stop-color="#e4faff" stop-opacity=".42"/><stop offset="0.5" stop-color="#7da9fd" stop-opacity=".05"/><stop offset="1" stop-color="#8b7bff" stop-opacity=".25"/></linearGradient><g id="body">
+    <radialGradient cx="37%" cy="18%" r="74%" id="coat" ><stop offset="0" stop-color="#ffd894" /><stop offset="0.3333333333333333" stop-color="#e9a563" /><stop offset="0.6666666666666666" stop-color="#bd6e43" /><stop offset="1" stop-color="#915039" /></radialGradient><radialGradient cx="48%" cy="45%" r="74%" id="ear" ><stop offset="0" stop-color="#ed9781" /><stop offset="0.5" stop-color="#9e4738" /><stop offset="1" stop-color="#693633" /></radialGradient><radialGradient cx="46%" cy="15%" r="74%" id="snout" ><stop offset="0" stop-color="#c08155" /><stop offset="0.5" stop-color="#a55e3c" /><stop offset="1" stop-color="#80412f" /></radialGradient><radialGradient cx="50%" cy="50%" r="74%" id="pink" ><stop offset="0" stop-color="#ff9279" /><stop offset="1" stop-color="#ff8670" stop-opacity="00"/></radialGradient><linearGradient id="pupil" x2=".16" y2="1"><stop offset="0" stop-color="#361d26" /><stop offset="0.5" stop-color="#411f22" /><stop offset="1" stop-color="#8e4933" /></linearGradient><linearGradient id="paw" x2=".16" y2="1"><stop offset="0" stop-color="#ffe1a3" /><stop offset="0.5" stop-color="#e7a261" /><stop offset="1" stop-color="#a95936" /></linearGradient><linearGradient id="glass" x2=".16" y2="1"><stop offset="0" stop-color="#e4faff" stop-opacity=".42"/><stop offset="0.5" stop-color="#7da9fd" stop-opacity=".05"/><stop offset="1" stop-color="#8b7bff" stop-opacity=".25"/></linearGradient><g id="body">
 <path fill="url(#coat)" stroke="#482630" stroke-width="3" d="M-65-1C-70-18-58-45-43-54L32-58C57-46 72-20 66-1Q12 6-65-1Z"/>
 <path d="M34-3Q68-8 49-41Q67-24 64-2" fill="#723131" opacity=".6"/>
 <path fill="#f3be84" d="M-39-1Q-32-37 27-20L34 1Z"/>
+<path fill="#ffdda5" d="M-23 0Q-16-9-6-4L0-7L1-4Q9-6 19 0Z"/>
 </g><g id="ear-shape">
 <path d="M-9 10C-22-1-15-17-4-17Q11-18 12 0L6 10Z" fill="url(#paw)" stroke="#492831" stroke-width="3.3"/>
 <path d="M-6 7Q-16-9-5-11Q4-13 6 1Z" fill="url(#ear)"/>
 <path d="M-10-10Q-8-14-4-14" stroke="#ffe5ae" stroke-width="2.4" fill="none"/></g><g id="fur">
 <path fill="url(#coat)" stroke="#502932" stroke-width="3.1" d="M-59-38C-58-53-51-57-47-70Q-38-94-12-93Q-6-99 1-98L-2-94Q6-97 11-95L9-92Q40-92 49-64C51-54 62-47 60-32Q59-9 27-7Q-14-2-41-12Q-61-19-59-38Z"/>
 <path fill="#ffd69e" opacity=".38" d="M-54-30Q-57-46-38-47Q-25-47-15-40Q17-41 24-45Q46-54 53-36C56-7-40 5-54-30"/>
+<path fill="#783735" opacity=".24" d="M-57-32Q-50-14-26-16L-30-13Q10-6 34-17L31-14Q54-18 58-38Q62-6 4-7Q-51-6-57-32"/>
+<path fill="#fff1bc" opacity=".52" d="M-38-74Q-28-88-9-87L-18-84L-10-83Q-26-82-38-74M19-85Q30-82 35-75L25-80L27-77Z"/>
 <path d="M-48-61Q-41-84-21-85M33-81Q46-70 46-61" stroke="#ffe5b1" stroke-width="2.6" fill="none"/>
 <path fill="#a75b37" opacity=".58" d="M-35-70l11-3-7 5zm5 4 9-5-5 5zM24-72l8 3-9 1zm10 3 4 4-6-2z"/>
 <g fill="url(#pink)"><ellipse cx="-43" cy="-35" rx="13" ry="9"/><ellipse cx="37" cy="-34" rx="15" ry="10"/></g>
 <path d="M-47-36l-2 3m7-3-2 3m6-3-2 3m72-2-2 3m7-3-2 3m7-3-2 3" fill="none" stroke="#fff1cd" opacity=".8" stroke-width="1.7"/>
-<path d="M-40-26l-15-3m16 7-13 2m82-7 16-2m-16 7 15 3" stroke="#783931" stroke-width="1.6" opacity=".8"/>
+<path d="M-40-26l-16-3m17 7-14 3m83-8 18-3m-18 8 16 3" stroke="#783931" stroke-width="1.7" opacity=".8">
+  <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -2;0 0;0 -1.3;0 0;0 0" dur="5.9s" begin="-0.94s" repeatCount="indefinite" keyTimes="0;.37;.4;.44;.47;.51;1"/>
+</path>
 </g><g id="nose">
 <path d="M-32-29Q-31-55-11-55H-1Q20-54 20-30Q21-9-5-10Q-35-8-32-29" fill="#7b3330" opacity=".43"/>
 <path d="M-33-29Q-32-56-13-56H-2Q18-55 18-31Q20-13-6-13Q-34-12-33-29Z" fill="url(#snout)"/>
@@ -28,8 +33,8 @@
 <ellipse cy="1" rx="8.2" ry="9.8" fill="#ffd298"/>
 <ellipse rx="7.5" ry="9.2" fill="url(#pupil)" stroke="#50252a" stroke-width="1.25"/>
 <ellipse cy="-1" rx="5.6" ry="6.8" fill="#281927"/>
-<circle cx="-2.7" cy="-3.5" r="3" fill="#fffdf3"/><circle cx="3" cy="2.7" r="1.5" fill="#ffe5af"/>
-<path d="M-3 6Q0 8 3 6" fill="none" stroke="#f8a952" stroke-width="1.3"/></g><g id="fruit" stroke="#712f37" stroke-width="2.8">
+<circle cx="-2.5" cy="-3.6" r="3.3" fill="#fffdf3"/><circle cx="3" cy="2.5" r="1.7" fill="#ffe5af"/>
+<path d="M-5 4Q-2 8 4 5Q0 11-5 4" fill="#ffbd6d"/></g><g id="fruit" stroke="#712f37" stroke-width="2.8">
   <path d="M-29 0Q-28-32 0-32Q28-32 29 0" fill="#e45446"/>
   <path d="M-17-8Q-15-22-9-26M-4-10L-2-25M10-10L7-25M21-8L16-22" fill="none" stroke="#ff9781"/>
   <path d="M-34-4Q-34-11-27-11Q0-16 29-10Q36-9 33 2Q32 7 26 6Q0 1-27 6Q-35 7-34-4" fill="#ffead2"/>
@@ -68,7 +73,7 @@
 <g id="lamp">
   <path d="M0-17V13" stroke="#391e31" stroke-width="5"/>
   <ellipse rx="7" ry="10" fill="#ff7049"/><ellipse rx="4" ry="9" fill="#ffce6f"/>
-  <use href="#glow" transform="translate(0 0) scale(0.54)"/>
+  <use href="#glow" transform="matrix(0.54 0 0 0.54 0 0)"/>
 </g><g id="grass">
   <path fill="#286464" d="M0 0Q-16-3-18-15Q-7-13-3-5Q-10-19-4-29Q5-20 1-5Q5-19 18-20Q14-5 0 0"/>
   <path fill="#59936f" d="M0 0Q-8-7-14-6Q-10 2 0 0Q15 1 19-9Q9-11 0 0M0-3Q5-18 15-18"/>
@@ -94,58 +99,58 @@
 <circle cx="185" cy="67" r="24" fill="#fff1c8"/>
 <path fill="#ffd7a6" d="M168 51q-10 38 38 27a24 24 0 0 1-38-27"/></g>
 <path d="M89 19h.1M220 50h.1M351 60h.1M482 49h.1M122 100h.1M253 47h.1M384 56h.1M515 44h.1M155 94h.1M286 40h.1M417 48h.1M548 35h.1M188 84h.1M319 29h.1M450 36h.1M90 22h.1M221 70h.1M352 97h.1M483 20h.1M123 88h.1M254 52h.1M385 78h.1M516 83h.1M156 67h.1M287 30h.1M418 55h.1M549 59h.1M189 42h.1M320 87h.1M451 28h.1M91 31h.1M222 96h.1M353 57h.1M484 80h.1M124 82h.1M255 63h.1M386 23h.1M517 45h.1M157 46h.1M288 26h.1M419 68h.1M550 89h.1M190 89h.1M321 68h.1M452 26h.1M92 46h.1M223 45h.1M354 23h.1M485 63h.1M125 82h.1" stroke="#e0e9ff" stroke-width="1.7" opacity=".8"/>
-<g><animate attributeName="opacity" values=".4;1;.4" dur="4.2s" begin="-0s" repeatCount="indefinite"/><use href="#star" transform="translate(133 85) scale(1)"/><use href="#star" transform="translate(268 51) scale(0.9)"/><use href="#star" transform="translate(401 64) scale(1.2)"/></g>
-<g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-85 38" dur="13s" begin="-3s" keyTimes="0;.93;1" repeatCount="indefinite" /><animate attributeName="opacity" values="0;0;1;0" dur="13s" begin="-3s" keyTimes="0;.93;.96;1" repeatCount="indefinite"/>
+<g><animate attributeName="opacity" values=".4;1;.4" dur="4.2s" repeatCount="indefinite"/><use href="#star" x="133" y="85"/><use href="#star" transform="matrix(0.9 0 0 0.9 268 51)"/><use href="#star" transform="matrix(1.2 0 0 1.2 401 64)"/></g>
+<g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-85 38" dur="13s" begin="-3s" repeatCount="indefinite" keyTimes="0;.93;1"/><animate attributeName="opacity" values="0;0;1;0" dur="13s" begin="-3s" repeatCount="indefinite" keyTimes="0;.93;.96;1"/>
 <path d="M455 18l-46 22 3-4" fill="#ffead2"/></g>
-<g fill="#ffd8cd" opacity=".48"><animateTransform attributeName="transform" type="translate" values="-5 0;12 0;-5 0" dur="31s" begin="-0s" repeatCount="indefinite" />
+<g fill="#ffd8cd" opacity=".48"><animateTransform attributeName="transform" type="translate" values="-5 0;12 0;-5 0" dur="31s" repeatCount="indefinite"/>
 <path d="M88 73q12-6 28-4 9-5 18 2l31 2zM177 60l17-2q8-10 21-1l21 3zM368 85q17-7 32-6 19-9 29 1l24 5z"/></g><path fill="#685d89" d="M0 140l80-39 24 9 38-16 60 17 42-7 48 13 52-17 28 8 60-27 56 23 62-24 130 44v30H0"/>
 <path fill="#3c4673" d="M88 138Q157 119 207 80L234 80Q276 118 352 139"/>
 <path fill="#5c6191" d="M124 128Q187 108 207 80H224L180 117 197 99 161 123"/>
 <path fill="#c3c4e6" d="M176 101Q197 88 207 79L234 79Q246 90 266 102L240 93 244 100 225 90 218 95 221 89 205 99 210 91"/>
 <path fill="#ffdfc8" d="M188 96L207 79H234L237 82 206 86"/>
 <path fill="#2a3557" d="M0 131Q90 90 164 117T270 119Q314 109 366 124Q443 82 489 114T680 86V155H0"/>
-<g fill="#192743"><use href="#pine" transform="translate(97 132) scale(1.5)"/><use href="#pine" transform="translate(121 139) scale(1)"/><use href="#pine" transform="translate(142 138) scale(1.4)"/><use href="#pine" transform="translate(164 140) scale(0.9)"/><use href="#pine" transform="translate(183 142) scale(0.76)"/><use href="#pine" transform="translate(208 145) scale(0.6)"/><use href="#pine" transform="translate(230 144) scale(0.75)"/><use href="#pine" transform="translate(262 149) scale(0.56)"/><use href="#pine" transform="translate(404 142) scale(1.15)"/><use href="#pine" transform="translate(422 143) scale(0.86)"/><use href="#pine" transform="translate(536 142) scale(1.3)"/><use href="#pine" transform="translate(563 145) scale(1.8)"/>
+<g fill="#192743"><use href="#pine" transform="matrix(1.5 0 0 1.5 97 132)"/><use href="#pine" x="121" y="139"/><use href="#pine" transform="matrix(1.4 0 0 1.4 142 138)"/><use href="#pine" transform="matrix(0.9 0 0 0.9 164 140)"/><use href="#pine" transform="matrix(0.76 0 0 0.76 183 142)"/><use href="#pine" transform="matrix(0.6 0 0 0.6 208 145)"/><use href="#pine" transform="matrix(0.75 0 0 0.75 230 144)"/><use href="#pine" transform="matrix(0.56 0 0 0.56 262 149)"/><use href="#pine" transform="matrix(1.15 0 0 1.15 404 142)"/><use href="#pine" transform="matrix(0.86 0 0 0.86 422 143)"/><use href="#pine" transform="matrix(1.3 0 0 1.3 536 142)"/><use href="#pine" transform="matrix(1.8 0 0 1.8 563 145)"/>
 <path d="M0 110Q90 107 200 135T435 128L607 100H680V157H0Z"/></g><path d="M503 72V53H513V76" fill="#28314d"/><path d="M502 54h12" stroke="#deeaff" stroke-width="4"/>
-<g opacity=".44"><animateTransform attributeName="transform" type="translate" values="0 0;2 -5;0 0" dur="5s" begin="-0s" repeatCount="indefinite" /><animate attributeName="opacity" values=".3;.6;.3" dur="7s" begin="-0s" repeatCount="indefinite"/>
+<g opacity=".44"><animateTransform attributeName="transform" type="translate" values="0 0;2 -5;0 0" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".3;.6;.3" dur="7s" repeatCount="indefinite"/>
 <path d="M507 50C528 39 473 33 494 15C481 35 538 31 507 50" fill="#d4e4ff"/></g><g transform="translate(485 110)">
-<use href="#glow" transform="translate(0 3) scale(1.5)"/>
+<use href="#glow" transform="matrix(1.5 0 0 1.5 0 3)"/>
 <path fill="#482a3d" d="M-34-32H34V9H-34"/>
-<use href="#screen" transform="translate(-25 -26) scale(0.9)"/><use href="#screen" transform="translate(3 -26) scale(0.9)"/>
-<use href="#roof" transform="translate(0 -32) scale(0.72)"/>
+<use href="#screen" transform="matrix(0.9 0 0 0.9 -25 -26)"/><use href="#screen" transform="matrix(0.9 0 0 0.9 3 -26)"/>
+<use href="#roof" transform="matrix(0.72 0 0 0.72 0 -32)"/>
 <path fill="#3d2334" d="M-48 1H48V38H-48"/>
-<use href="#screen" transform="translate(-41 9) scale(1)"/><use href="#screen" transform="translate(-12 9) scale(1)"/><use href="#screen" transform="translate(17 9) scale(1)"/>
-<use href="#roof" transform="translate(0 0) scale(1 .8)"/>
+<use href="#screen" x="-41" y="9"/><use href="#screen" x="-12" y="9"/><use href="#screen" x="17" y="9"/>
+<use href="#roof" transform="matrix(1 0 0 .8 0 0)"/>
 <path stroke="#432535" stroke-width="3" d="M-55 27H55M-55 34H55M-46 26v14M-15 26v14M15 26v14M46 26v14"/>
-<use href="#lamp" transform="translate(-51 18) scale(1)"/><use href="#lamp" transform="translate(51 18) scale(1)"/>
+<use href="#lamp" x="-51" y="18"/><use href="#lamp" x="51" y="18"/>
 </g>
   <path d="M0 145Q341 139 680 145V240H0Z" fill="url(#pool)"/>
 <path d="M95 155H600M170 166H220M249 154h21M387 154h28M423 161h70M163 187h40M208 199h58M282 210h19M314 211h45M371 206h21M462 183h34M382 202h75" stroke="#86d8e6" stroke-width="2" opacity=".42"/>
-<g opacity=".66"><animate attributeName="opacity" values=".47;.8;.47" dur="4s" begin="-0s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="-3 0;3 1;-3 0" dur="5s" begin="-0s" repeatCount="indefinite" />
-<use href="#glint" transform="translate(480 153) scale(1.1)"/><use href="#glint" transform="translate(517 154) scale(0.5)"/><use href="#glint" transform="translate(439 157) scale(0.68)"/><use href="#glint" transform="translate(198 157) scale(1.2)"/></g>
-<use href="#grass" transform="translate(95 140) scale(1.7)"/><use href="#grass" transform="translate(567 138) scale(1.45)"/>
-<use href="#stone" transform="translate(97 162) scale(1.8)"/><use href="#stone" transform="translate(139 151) scale(1.2)"/><use href="#stone" transform="translate(165 156) scale(0.85)"/><use href="#stone" transform="translate(188 152) scale(0.66)"/><use href="#stone" transform="translate(212 150) scale(0.52)"/><use href="#stone" transform="translate(254 147) scale(0.61)"/><use href="#stone" transform="translate(407 148) scale(0.59)"/><use href="#stone" transform="translate(438 151) scale(0.84)"/><use href="#stone" transform="translate(476 149) scale(0.6)"/><use href="#stone" transform="translate(511 152) scale(0.92)"/><use href="#stone" transform="translate(557 156) scale(1.5)"/><use href="#stone" transform="translate(586 168) scale(1.7)"/><use href="#stone" transform="translate(114 171) scale(1.26)"/><use href="#stone" transform="translate(143 175) scale(0.63)"/><use href="#stone" transform="translate(528 170) scale(1.4 .93)"/><use href="#stone" transform="translate(581 180) scale(1.7)"/><use href="#stone" transform="translate(132 198) scale(1.5)"/><use href="#stone" transform="translate(186 213) scale(1.7 1.24)"/><use href="#stone" transform="translate(244 224) scale(1.52 .81)"/><use href="#stone" transform="translate(498 213) scale(1.75 1.09)"/><use href="#stone" transform="translate(556 193) scale(1.7)"/>
-<use href="#grass" transform="translate(153 198) scale(1.25)"/><use href="#grass" transform="translate(190 204) scale(0.59)"/><use href="#grass" transform="translate(531 178) scale(1)"/><use href="#grass" transform="translate(508 204) scale(1.28)"/>
+<g opacity=".66"><animate attributeName="opacity" values=".47;.8;.47" dur="4s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="-3 0;3 1;-3 0" dur="5s" repeatCount="indefinite"/>
+<use href="#glint" transform="matrix(1.1 0 0 1.1 480 153)"/><use href="#glint" transform="matrix(0.5 0 0 0.5 517 154)"/><use href="#glint" transform="matrix(0.68 0 0 0.68 439 157)"/><use href="#glint" transform="matrix(1.2 0 0 1.2 198 157)"/></g>
+<use href="#grass" transform="matrix(1.7 0 0 1.7 95 140)"/><use href="#grass" transform="matrix(1.45 0 0 1.45 567 138)"/>
+<use href="#stone" transform="matrix(1.8 0 0 1.8 97 162)"/><use href="#stone" transform="matrix(1.2 0 0 1.2 139 151)"/><use href="#stone" transform="matrix(0.85 0 0 0.85 165 156)"/><use href="#stone" transform="matrix(0.66 0 0 0.66 188 152)"/><use href="#stone" transform="matrix(0.52 0 0 0.52 212 150)"/><use href="#stone" transform="matrix(0.61 0 0 0.61 254 147)"/><use href="#stone" transform="matrix(0.59 0 0 0.59 407 148)"/><use href="#stone" transform="matrix(0.84 0 0 0.84 438 151)"/><use href="#stone" transform="matrix(0.6 0 0 0.6 476 149)"/><use href="#stone" transform="matrix(0.92 0 0 0.92 511 152)"/><use href="#stone" transform="matrix(1.5 0 0 1.5 557 156)"/><use href="#stone" transform="matrix(1.7 0 0 1.7 586 168)"/><use href="#stone" transform="matrix(1.26 0 0 1.26 114 171)"/><use href="#stone" transform="matrix(0.63 0 0 0.63 143 175)"/><use href="#stone" transform="matrix(1.4 0 0 .93 528 170)"/><use href="#stone" transform="matrix(1.7 0 0 1.7 581 180)"/><use href="#stone" transform="matrix(1.5 0 0 1.5 132 198)"/><use href="#stone" transform="matrix(1.7 0 0 1.24 186 213)"/><use href="#stone" transform="matrix(1.52 0 0 .81 244 224)"/><use href="#stone" transform="matrix(1.75 0 0 1.09 498 213)"/><use href="#stone" transform="matrix(1.7 0 0 1.7 556 193)"/>
+<use href="#grass" transform="matrix(1.25 0 0 1.25 153 198)"/><use href="#grass" transform="matrix(0.59 0 0 0.59 190 204)"/><use href="#grass" x="531" y="178"/><use href="#grass" transform="matrix(1.28 0 0 1.28 508 204)"/>
 <g transform="translate(203 141)">
   <path fill="#232139" d="M-14 3L-6-4V-12H6V-4L14 3"/>
   <path d="M-11-31H11V-12H-11Z" fill="url(#gold)"/>
   <path stroke="#26223a" stroke-width="3" d="M-11-31v20M11-31v20M-15-12H15M0-31v20"/>
   <path fill="#282844" d="M-21-29L-3-40Q-8-45 0-49Q8-45 3-40L21-29Z"/>
   <path fill="#787b96" d="M-21-29L-3-40H4L18-31 0-36"/>
-  <g><animate attributeName="opacity" values=".77;1;.86;.96;.77" dur="4.5s" begin="-0s" repeatCount="indefinite"/><use href="#glow" transform="translate(0 -22) scale(0.8)"/></g>
+  <g><animate attributeName="opacity" values=".77;1;.86;.96;.77" dur="4.5s" repeatCount="indefinite"/><use href="#glow" transform="matrix(0.8 0 0 0.8 0 -22)"/></g>
 </g><g stroke-linecap="round">
   <path d="M128 157V112M110 116L164 132" stroke="#182338" stroke-width="17"/>
   <path d="M128 157V112M110 116L164 132" stroke="#809356" stroke-width="13"/>
   <path d="M125 156V112M110 113L163 129" stroke="#d3d888" stroke-width="3"/>
   <path d="M134 130l3-12M154 136l3-12" stroke="#4a603c" stroke-width="3"/>
-  <use href="#stone" transform="translate(123 163) scale(.89 .5)"/>
+  <use href="#stone" transform="matrix(.89 0 0 .5 123 163)"/>
   <path d="M121 138l14 3M121 142l14 3" stroke="#483931" stroke-width="3"/>
   <ellipse cx="164" cy="132" rx="4" ry="7" fill="#35422a"/>
   <path d="M164 131Q178 136 176 172" fill="none" stroke="#8acacd" stroke-width="5"/>
   <path d="M164 130Q180 134 177 173" fill="none" stroke="#ddffff" stroke-width="2" stroke-dasharray="14 7">
     <animate attributeName="stroke-dashoffset" from="0" to="-21" dur=".55s" repeatCount="indefinite"/>
   </path>
-  <g transform="translate(176 173)"><use href="#wave" transform="translate(0 0) scale(.23 .35)"/>
-    <g opacity="0"><animateTransform attributeName="transform" type="scale" values=".15;.39" dur="2.2s" begin="-0s" repeatCount="indefinite" /><animate attributeName="opacity" values=".8;0" dur="2.2s" begin="-0s" repeatCount="indefinite"/><use href="#wave" transform="translate(0 0) scale(1)"/></g>
+  <g transform="translate(176 173)"><use href="#wave" transform="matrix(.23 0 0 .35 0 0)"/>
+    <g opacity="0"><animateTransform attributeName="transform" type="scale" values=".15;.39" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.2s" repeatCount="indefinite"/><use href="#wave"/></g>
   </g>
 </g><g transform="translate(537 146)">
   <path d="M-5-13Q-18-33-2-29L3-10Q5-35 17-28Q17-17 6-12" fill="#76b89f" stroke="#28465f" stroke-width="2"/>
@@ -155,21 +160,21 @@
 </g>
 <path d="M181 112Q193 96 205 100Q213 98 225 112Q201 106 181 112M102 112Q103 106 122 110Q127 103 135 111L161 124Q147 126 102 112" fill="#d6eafa"/>
 <ellipse cx="340" cy="181" rx="84" ry="13" fill="#21365e" opacity=".66"/>
-<use href="#wave" transform="translate(340 182) scale(1)"/>
+<use href="#wave" x="340" y="182"/>
 <g transform="translate(340 182)" opacity=".55"><g>
-  <animateTransform attributeName="transform" type="scale" values="1;1.42" dur="4.6s" begin="-0s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;.7;0" dur="4.6s" begin="-0s" repeatCount="indefinite"/><use href="#wave" transform="translate(0 0) scale(1)"/>
+  <animateTransform attributeName="transform" type="scale" values="1;1.42" dur="4.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.7;0" dur="4.6s" repeatCount="indefinite"/><use href="#wave"/>
 </g></g>
 <g transform="translate(246 164) scale(1)" opacity=".29"><g>
-    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="5s" begin="-1.7s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;1;.84;0" dur="5s" begin="-1.7s" repeatCount="indefinite"/><use href="#mist" transform="translate(0 0) scale(1)"/>
+    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="5s" begin="-1.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;.84;0" dur="5s" begin="-1.7s" repeatCount="indefinite"/><use href="#mist"/>
   </g></g><g transform="translate(226 168) scale(0.65)" opacity=".29"><g>
-    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="4s" begin="-0s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;1;.84;0" dur="4s" begin="-0s" repeatCount="indefinite"/><use href="#mist" transform="translate(0 0) scale(1)"/>
+    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;.84;0" dur="4s" repeatCount="indefinite"/><use href="#mist"/>
   </g></g><g transform="translate(421 162) scale(1.2)" opacity=".29"><g>
-    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="5.6s" begin="-3s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;1;.84;0" dur="5.6s" begin="-3s" repeatCount="indefinite"/><use href="#mist" transform="translate(0 0) scale(1)"/>
+    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="5.6s" begin="-3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;.84;0" dur="5.6s" begin="-3s" repeatCount="indefinite"/><use href="#mist"/>
   </g></g><g transform="translate(462 175) scale(0.75)" opacity=".29"><g>
-    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="4.8s" begin="-1s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;1;.84;0" dur="4.8s" begin="-1s" repeatCount="indefinite"/><use href="#mist" transform="translate(0 0) scale(1)"/>
+    <animateTransform attributeName="transform" type="translate" values="0 5;-4 -5;5 -19" dur="4.8s" begin="-1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;.84;0" dur="4.8s" begin="-1s" repeatCount="indefinite"/><use href="#mist"/>
   </g></g>
-<g><animateTransform attributeName="transform" type="translate" values="0 0;3 -2;0 0" dur="5.5s" begin="-0s" repeatCount="indefinite" /><use href="#citrus" transform="translate(237 185) scale(1)"/><use href="#citrus" transform="translate(458 193) scale(0.8)"/></g>
-<g transform="translate(5 -4)"><g><animateTransform attributeName="transform" type="translate" values="0 0;1 -2;0 0" dur="3.3s" begin="-0s" repeatCount="indefinite" />
+<g><animateTransform attributeName="transform" type="translate" values="0 0;3 -2;0 0" dur="5.5s" repeatCount="indefinite"/><use href="#citrus" x="237" y="185"/><use href="#citrus" transform="matrix(0.8 0 0 0.8 458 193)"/></g>
+<g transform="translate(5 -4)"><g><animateTransform attributeName="transform" type="translate" values="0 0;1 -2;0 0" dur="3.3s" repeatCount="indefinite"/>
   <ellipse cx="433" cy="187" rx="22" ry="3" fill="#8de5e7"/>
   <path fill="#ffca45" d="M421 176C417 161 439 161 436 177Q445 180 449 173Q453 190 430 188Q413 188 421 176"/>
   <path fill="#fff49b" d="M423 173Q422 165 433 168L427 170M430 181L443 180Q437 189 430 181"/>
@@ -177,28 +182,22 @@
   <circle cx="426" cy="173" r="1.65" fill="#412c3e"/>
 </g></g>
   <g stroke="#f1fbff" stroke-width="2.4" opacity=".83">
-    <animateTransform attributeName="transform" type="translate" values="0 0;13 48;0 96;-6 144;0 193" dur="15s" begin="-4s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="0 0;13 48;0 96;-6 144;0 193" dur="15s" begin="-4s" repeatCount="indefinite"/>
     <path id="snow53" d="M157 124h.1M368 152h.1M579 9h.1M240 81h.1M451 175h.1M112 98h.1M323 43h.1M534 10h.1M195 192h.1M406 10h.1M67 43h.1M278 98h.1M489 175h.1M150 81h.1M361 9h.1M572 152h.1M233 124h.1M444 118h.1M105 134h.1M316 172h.1M527 39h.1M188 121h.1M399 32h.1M610 158h.1M271 113h.1M482 90h.1M143 89h.1M354 110h.1M565 153h.1M226 25h.1M437 112h.1M98 28h.1M309 159h.1M520 119h.1M181 101h.1M392 105h.1M603 131h.1M264 179h.1M475 56h.1M136 148h.1M347 69h.1M558 12h.1M219 170h.1M430 157h.1M91 166h.1M302 4h.1M513 57h.1M174 132h.1M385 36h.1M596 155h.1M257 103h.1M468 73h.1M129 65h.1"/><use href="#snow53" y="-193"/>
   </g><g stroke="#f1fbff" stroke-width="4.1" opacity=".83">
-    <animateTransform attributeName="transform" type="translate" values="0 0;13 48;0 96;-6 144;0 193" dur="10s" begin="-7s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="0 0;13 48;0 96;-6 144;0 193" dur="10s" begin="-7s" repeatCount="indefinite"/>
     <path id="snow27" d="M226 24h.1M437 52h.1M98 102h.1M309 174h.1M520 75h.1M181 191h.1M392 136h.1M603 103h.1M264 92h.1M475 103h.1M136 136h.1M347 191h.1M558 75h.1M219 174h.1M430 102h.1M91 52h.1M302 24h.1M513 18h.1M174 34h.1M385 72h.1M596 132h.1M257 21h.1M468 125h.1M129 58h.1M340 13h.1M551 183h.1M212 182h.1"/><use href="#snow27" y="-193"/>
   </g></g>
-    <g transform="translate(250 35)"><g transform="translate(90 140)">
-    <use href="#body" x="0" y="0"/>
-    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 2.6;0 0" dur="4.7s" begin="-0s" repeatCount="indefinite" />
-      <g transform="rotate(0 0 -12)"><g><animateTransform attributeName="transform" type="rotate" values="0 0 -13;0 0 -13;3 0 -13;-0.8999999999999999 0 -13;0 0 -13;0 0 -13" dur="9.3s" begin="-1s" repeatCount="indefinite" keyTimes="0;.63;.68;.74;.80;1"/><g>
-    <g transform="translate(-37 -81) scale(.86)"><g><animateTransform attributeName="transform" type="rotate" values="0 1 8;0 1 8;-23 1 8;6.8999999999999995 1 8;0 1 8;0 1 8" dur="6s" begin="-1s" repeatCount="indefinite" keyTimes="0;.63;.68;.74;.80;1"/><use href="#ear-shape" x="0" y="0"/></g></g>
-    <g transform="translate(36 -80) scale(-.87 .87)"><g><animateTransform attributeName="transform" type="rotate" values="0 1 8;0 1 8;-25 1 8;7.5 1 8;0 1 8;0 1 8" dur="7s" begin="-3s" repeatCount="indefinite" keyTimes="0;.63;.68;.74;.80;1"/><use href="#ear-shape" x="0" y="0"/></g></g>
-    <use href="#fur" x="0" y="0"/>
-    <g transform="translate(1 4) scale(1.09 1.09)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -1.6;0 0;0 -1.1;0 0;0 0" dur="5.9s" begin="-1s" repeatCount="indefinite" keyTimes="0;.37;.4;.44;.47;.51;1"/><use href="#nose" x="0" y="0"/><path d="M-7-33v5m-10 2q6 5 10-2q5 5 10 1" stroke="#402122" stroke-width="2.9" fill="none"/></g></g>
-    <g><animate attributeName="opacity" values="1;1;0;0;1;1" dur="12s" begin="-0s" keyTimes="0;.48;.50;.84;.86;1" repeatCount="indefinite"/><g transform="translate(0 -52)"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .09;1 1;1 1;1 .12;1 1;1 1" dur="6.8s" begin="-1s" repeatCount="indefinite" keyTimes="0;.58;.598;.62;.66;.676;.695;1"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-2 1;-2 1;1 0;1 0;0 0" dur="8s" begin="-1.9s" repeatCount="indefinite" keyTimes="0;.29;.33;.61;.67;.91;1"/><use href="#eye" x="-36" y="0"/><use href="#eye" x="27" y="0"/></g></g></g></g>
-   <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" dur="12s" begin="-0s" keyTimes="0;.48;.50;.84;.86;1" repeatCount="indefinite"/><path fill="none" stroke="#43262a" stroke-width="4" d="M-44-53q8 8 16 0M18-53q9 8 18 0"/></g>
+    <g transform="translate(250 35)"><g transform="translate(90 140)"><g><animateTransform attributeName="transform" type="scale" values="1;1.006 1.03;1.018 1.08;1.014 1.06;1.004 1.02;1" dur="4.7s" begin="-0.18s" repeatCount="indefinite"/><use href="#body"/></g><g><animateTransform attributeName="transform" type="translate" values="0 3;0 2;0 0;0 .7;0 2.5;0 3" dur="4.7s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="rotate" values="0 0 -13;0 0 -13;3 0 -13;-0.9 0 -13;0 0 -13;0 0 -13" dur="9.3s" begin="-1s" repeatCount="indefinite" keyTimes="0;.63;.68;.74;.80;1"/><g>
+    <g transform="translate(-37 -81) scale(.86)"><g><animateTransform attributeName="transform" type="rotate" values="0 1 8;0 1 8;-19 1 8;5.7 1 8;0 1 8;0 1 8" dur="6.4s" begin="-1s" repeatCount="indefinite" keyTimes="0;.63;.68;.74;.80;1"/><use href="#ear-shape"/></g></g>
+    <g transform="translate(36 -80) scale(-.87 .87)"><g><animateTransform attributeName="transform" type="rotate" values="0 1 8;0 1 8;-24 1 8;7.2 1 8;0 1 8;0 1 8" dur="7.3s" begin="-2.8s" repeatCount="indefinite" keyTimes="0;.63;.68;.74;.80;1"/><use href="#ear-shape"/></g></g>
+    <use href="#fur"/>
+    <g transform="translate(1 4) scale(1.09)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -2;0 0;0 -1.3;0 0;0 0" dur="5.9s" begin="-1s" repeatCount="indefinite" keyTimes="0;.37;.4;.44;.47;.51;1"/><use href="#nose"/><path d="M-7-33v5m-10 2q6 5 10-2q5 5 10 1" stroke="#402122" stroke-width="2.9" fill="none"/></g></g>
+    <g><animate attributeName="opacity" values="1;1;0;0;1;1" dur="12s" repeatCount="indefinite" keyTimes="0;.48;.50;.84;.86;1"/><g transform="translate(0 -52)"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .09;1 1;1 1;1 .12;1 1;1 1" dur="6.8s" begin="-1s" repeatCount="indefinite" keyTimes="0;.58;.598;.62;.66;.676;.695;1"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-2 1;-2 1;1 0;1 0;0 0" dur="8s" begin="-1.9s" repeatCount="indefinite" keyTimes="0;.29;.33;.61;.67;.91;1"/><use href="#eye" x="-36"/><use href="#eye" x="27"/></g></g></g></g>
+   <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" dur="12s" repeatCount="indefinite" keyTimes="0;.48;.50;.84;.86;1"/><path fill="none" stroke="#43262a" stroke-width="4" d="M-44-53q8 8 16 0M18-53q9 8 18 0"/></g>
     <ellipse cx="-5" cy="-93" rx="20" ry="3.5" fill="#803728" opacity=".34"/>
-    <g transform="translate(-5 -92)"><g><animateTransform attributeName="transform" type="rotate" values="-4;3;-4" dur="5.7s" begin="-0s" repeatCount="indefinite" /><use href="#fruit" x="0" y="0"/></g></g>
-  </g></g></g>
-    </g>
-    <g transform="translate(-39 0)"><g><use href="#paw-shape" x="0" y="0"/></g></g><g transform="translate(36 0)"><g><use href="#paw-shape" x="0" y="0"/></g></g><g transform="translate(-75 -4)"><g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;2 -8;-2 -22;4 -36" dur="3s" begin="-0.6s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;.7;.55;0" dur="3s" begin="-0.6s" repeatCount="indefinite"/><circle r="3" stroke="#c1e6ff" fill="#8bbaf344"/><circle cx="-1" cy="-1" r="1.25" fill="white"/></g></g><g transform="translate(73 -4)"><g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;2 -8;-2 -22;4 -36" dur="3.55s" begin="-1.6s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;.7;.55;0" dur="3.55s" begin="-1.6s" repeatCount="indefinite"/><circle r="4" stroke="#c1e6ff" fill="#8bbaf344"/><circle cx="-1" cy="-1" r="1.25" fill="white"/></g></g><g transform="translate(81 -4)"><g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;2 -8;-2 -22;4 -36" dur="4.1s" begin="-2.6s" repeatCount="indefinite" /><animate attributeName="opacity" values="0;.7;.55;0" dur="4.1s" begin="-2.6s" repeatCount="indefinite"/><circle r="5" stroke="#c1e6ff" fill="#8bbaf344"/><circle cx="-1" cy="-1" r="1.25" fill="white"/></g></g>
-  </g></g>
+    <g transform="translate(-5 -92)"><g><animateTransform attributeName="transform" type="rotate" values="0;0;-3;2;-1;0" dur="9.3s" begin="-1s" repeatCount="indefinite" keyTimes="0;.63;.68;.75;.81;1"/><use href="#fruit"/></g></g>
+  </g></g></g><use href="#paw-shape" x="-39"/><use href="#paw-shape" x="36"/><g transform="translate(-75 -4)"><g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;2 -8;-2 -22;4 -36" dur="3s" begin="-0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.7;.55;0" dur="3s" begin="-0.6s" repeatCount="indefinite"/><circle r="3" stroke="#c1e6ff" fill="#8bbaf344"/><circle cx="-1" cy="-1" r="1.25" fill="white"/></g></g><g transform="translate(73 -4)"><g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;2 -8;-2 -22;4 -36" dur="3.55s" begin="-1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.7;.55;0" dur="3.55s" begin="-1.6s" repeatCount="indefinite"/><circle r="4" stroke="#c1e6ff" fill="#8bbaf344"/><circle cx="-1" cy="-1" r="1.25" fill="white"/></g></g><g transform="translate(81 -4)"><g opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;2 -8;-2 -22;4 -36" dur="4.1s" begin="-2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.7;.55;0" dur="4.1s" begin="-2.6s" repeatCount="indefinite"/><circle r="5" stroke="#c1e6ff" fill="#8bbaf344"/><circle cx="-1" cy="-1" r="1.25" fill="white"/></g></g></g></g>
   </g>
   <g fill="#ffd69b"> <use href="#star" x="55" y="61"/><use href="#star" x="357" y="95"/><use href="#star" x="380" y="215"/></g>
   <g fill="none" stroke="#fff1db" stroke-width="18">

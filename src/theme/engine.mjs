@@ -17,17 +17,18 @@ export const defaults = {
   accent: '#acbaff',
 }
 export const cssLimit = 100_000
+export const chatSizes = Array.from({ length: 14 }, (_, i) => 75 + i * 5)
 
 // This module runs unchanged in Node and in the standalone editor.
 export function createThemeEngine(catalog) {
   function settings(input = {}) {
     const valid = { ...defaults }
     for (const [key, choices] of Object.entries(catalog.options)) {
-      if (typeof input?.[key] === 'string' && Object.hasOwn(choices, input[key])) valid[key] = input[key]
+      if (typeof input?.[key] === 'string' && Object.hasOwn(choices, input[key]))
+        valid[key] = input[key]
     }
     if (typeof input?.weather === 'boolean') valid.weather = input.weather
-    if (Number.isInteger(input?.size) && input.size % 5 === 0 && input.size >= 75 && input.size <= 140)
-      valid.size = input.size
+    if (chatSizes.includes(input?.size)) valid.size = input.size
     return valid
   }
 
@@ -83,7 +84,9 @@ ${animated ? styles.motion : ''}
 ${embedded ? '' : styles.compact}`
 
     const recolor = (value) => value.replaceAll(base.accent, accent)
-    const colors = Object.fromEntries(Object.entries(base.colors).map(([key, v]) => [key, recolor(v)]))
+    const colors = Object.fromEntries(
+      Object.entries(base.colors).map(([key, v]) => [key, recolor(v)]),
+    )
     if (accent !== base.accent) {
       colors.messageActionHover = accent
       colors.sidebarRowSelected = accent + '30'

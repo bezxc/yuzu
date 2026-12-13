@@ -1,9 +1,7 @@
 import { snowfall, frost, winterBank, chimney } from './winter.mjs'
-import { gradient, motion, pulse, svg } from '../svg.mjs'
+import { gradient, motion, pulse, svg, use } from '../svg.mjs'
 
 // The waterline under the front paws is at (340, 183) in this viewBox.
-const use = (id, x, y, scale = 1) =>
-  `<use href="#${id}" transform="translate(${x} ${y}) scale(${scale})"/>`
 const path = (d, fill) => `<path fill="#${fill}" d="${d}"/>`
 const drift = (values, time, offset) => motion('translate', values, time, offset)
 const palette = (winter) =>
@@ -42,7 +40,7 @@ const night = `<path fill="url(#dusk)" d="M0 0H680V154H0Z"/>
 <path fill="#ffd7a6" d="M168 51q-10 38 38 27a24 24 0 0 1-38-27"/></g>
 <path d="${stars}" stroke="#e0e9ff" stroke-width="1.7" opacity=".8"/>
 <g>${pulse('.4;1;.4', 4.2)}${use('star', 133, 85)}${use('star', 268, 51, 0.9)}${use('star', 401, 64, 1.2)}</g>
-<g opacity="0">${drift('0 0;0 0;-85 38', 13, 3).replace('repeatCount', 'keyTimes="0;.93;1" repeatCount')}${pulse('0;0;1;0', 13, 3).replace('repeatCount', 'keyTimes="0;.93;.96;1" repeatCount')}
+<g opacity="0">${motion('translate', '0 0;0 0;-85 38', 13, 3, '0;.93;1')}${pulse('0;0;1;0', 13, 3, '0;.93;.96;1')}
 <path d="M455 18l-46 22 3-4" fill="#ffead2"/></g>
 <g fill="#ffd8cd" opacity=".48">${drift('-5 0;12 0;-5 0', 31)}
 <path d="M88 73q12-6 28-4 9-5 18 2l31 2zM177 60l17-2q8-10 21-1l21 3zM368 85q17-7 32-6 19-9 29 1l24 5z"/></g>`

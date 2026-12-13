@@ -1,17 +1,32 @@
 import { head, stack, form, busy } from './selectors.mjs'
 
-// Separate names restart the same blink on every change of destination.
-// An unregistered property switches rows discretely. The horizontal step
-// lands at 140 ms, inside the shared closed-eye frame (103–172 ms).
-const arrivals = { idle: [-3, 1.01], awake: [2, 1.06], busy: [-2, 1.04], happy: [5, 1.09] }
+// Changing the animation name restarts the blink, even mid-gesture. Skew
+// around the paws so a sideways lean keeps both paws on the composer.
+const arrivals = {
+  idle: {
+    dip: 'scale(1.04,.88)',
+    settle: '67%{--capy-row:0%;transform:skewX(3deg) scale(1.02,.96)}',
+  },
+  awake: { dip: 'scale(1.03,.92)', settle: '59%{--capy-row:0%;transform:scale(.97,1.08)}' },
+  busy: {
+    dip: 'scale(1.04,.9)',
+    settle: '69%{--capy-row:0%;transform:scale(.99,1.04)}82%{transform:scale(1,.98)}',
+  },
+  happy: {
+    dip: 'skewX(3deg) scale(1.05,.88)',
+    settle: '60%{--capy-row:0%;transform:skewX(-6deg) scale(.97,1.08)}82%{transform:skewX(2deg)}',
+  },
+}
+// The unregistered row property changes discretely. The column switches at
+// 140 ms, inside the shared closed-eye frame (103–172 ms for every arrival).
 const nods = Object.entries(arrivals)
   .map(
-    ([pose, [tilt, lift]]) => `
+    ([pose, { dip, settle }]) => `
 @keyframes yuzu-${pose}{
   0%,100%{--capy-row:0%;transform:none}
   17%,50%{--capy-row:50%}
-  32%{--capy-row:100%;transform:scale(1.045,.89)}
-  62%{--capy-row:0%;transform:rotate(${tilt}deg) scale(.98,${lift})}
+  32%{--capy-row:100%;transform:${dip}}
+  ${settle}
 }`,
   )
   .join('')
