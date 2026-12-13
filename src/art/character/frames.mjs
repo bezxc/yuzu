@@ -1,3 +1,7 @@
+// Shared clocks keep gestures aligned with the movements they depend on.
+export const tiltPeriod = 9.3
+export const sleepPeriod = 30
+
 export const activeStates = ['awake', 'busy', 'happy']
 export const states = ['bath', 'idle', ...activeStates]
 

@@ -16,7 +16,8 @@ export const catalog = {
   states,
   accessories,
   actors: {
-    chat: cast('chat'),
+    chat: cast('chat', { mandarin: false }),
+    mandarin: cast('chat'),
     idle: cast('idle'),
     bath: single('bath', 'none'),
     static: cast('static'),

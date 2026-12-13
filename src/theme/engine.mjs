@@ -37,7 +37,8 @@ export function createThemeEngine(catalog) {
   const accessoryName = (hat, scene) => (hat === 'orange' && scene === 'winter' ? 'frosted' : hat)
   function sprite(config, variant) {
     const crown = catalog.accessories[accessoryName(config.hat, config.scene)]
-    return catalog.actors[variant].replace(catalog.accessories.orange, () => crown)
+    const pose = variant === 'chat' && config.hat === 'orange' ? 'mandarin' : variant
+    return catalog.actors[pose].replace(catalog.accessories.orange, () => crown)
   }
 
   // The slider and color picker never change the art. Retain one selection

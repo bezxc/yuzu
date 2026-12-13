@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { files, themes, preview } from '../scripts/artifacts.mjs'
 import { states, actor, sheet, cast, single } from '../src/art/character/actor.mjs'
+import { bubble } from '../src/art/character/dreaming.mjs'
+import { sleepPeriod } from '../src/art/character/frames.mjs'
 import { onsen } from '../src/art/scenes/onsen.mjs'
 
 const theme = themes.get('space-capybara-yuzu.json')
@@ -22,6 +24,7 @@ test('SVG layers reference existing IDs', () => {
   for (const [path, svg] of [
     ...files,
     ['cast.svg', cast('chat')],
+    ['hats.svg', cast('chat', { mandarin: false })],
     ['sleep.svg', cast('idle')],
     ['static.svg', cast('static')],
   ]) {
@@ -155,6 +158,86 @@ test('Pose transitions share a closed-eye frame', () => {
   )
   assert.match(cast('static'), /viewBox="0 0 900 156"/)
   assert.doesNotMatch(cast('static'), /<style>|id="half"/)
+})
+
+function checkGesture(main, period) {
+  const animation = /<animate[^>]*values="([^"]+)" dur="([.\d]+)s"[^>]*keyTimes="([^"]+)"[^>]*>/g
+  const tracks = [...main.matchAll(animation)].filter(
+    ([tag, , duration]) => Number(duration) === period && !tag.includes('calcMode="discrete"'),
+  )
+  assert.ok(tracks.length > 0)
+  let start = period
+  let end = 0
+  for (const [tag, values, , keys] of tracks) {
+    const poses = values.split(';')
+    const times = keys.split(';').map((key) => period * Number(key))
+    assert.equal(poses[0], poses[1], tag)
+    assert.ok(poses.some((pose) => pose !== poses[0]), tag)
+    assert.equal(poses.at(-2), poses[0], tag)
+    assert.equal(poses.at(-1), poses[0], tag)
+    assert.ok(times[1] > 0.42 && times.at(-2) < 12, tag)
+    start = Math.min(start, times[1])
+    end = Math.max(end, times.at(-2))
+  }
+  return { start, end }
+}
+
+test('Dreaming follows the yawn in the live sleep row and ends before Auto rests', () => {
+  const idle = cast('idle')
+  const main = idle.slice(idle.indexOf('</defs>'), idle.indexOf('translate(90 296)'))
+  assert.ok(main.includes(bubble))
+  const yawn = checkGesture(main.replace(bubble, ''), sleepPeriod)
+  const dream = checkGesture(bubble, sleepPeriod)
+  assert.ok(dream.start > yawn.end)
+  for (const other of [idle.replace(main, ''), cast('chat'), cast('static'), single('bath')])
+    assert.ok(!other.includes(`dur="${sleepPeriod}s"`))
+})
+
+test('Only the live typing pose with a mandarin plays Oops!', () => {
+  const chat = cast('chat')
+  const typing = chat.slice(chat.indexOf('<g class="awake"'), chat.indexOf('<g class="busy"'))
+  checkGesture(typing, 27.9)
+  assert.equal(typing.match(/href="#fruit"/g)?.length, 1)
+  for (const other of [
+    chat.replace(typing, ''),
+    cast('chat', { mandarin: false }),
+    cast('idle'),
+    cast('static'),
+    single('bath'),
+  ]) {
+    assert.doesNotMatch(other, /dur="27\.9s"/)
+  }
+})
+
+test('Focus only interrupts typing in the working pose, between taps', () => {
+  const chat = cast('chat')
+  const work = chat.slice(chat.indexOf('<g class="busy"'), chat.indexOf('<g class="happy"'))
+  checkGesture(work, 27.72)
+  for (const other of [chat.replace(work, ''), cast('idle'), cast('static'), single('bath')])
+    assert.doesNotMatch(other, /dur="27\.72s"/)
+
+  const display = /attributeName="display" values="([^"]+)" dur="([.\d]+)s"[^>]*keyTimes="([^"]+)"/g
+  const switches = [...work.matchAll(display)]
+  assert.deepEqual(
+    switches.map((m) => m[1]),
+    ['inline;none;inline;inline', 'none;inline;none;none'],
+  )
+  const [, , period, keys] = switches[0]
+  assert.equal(switches[1][2], period)
+  assert.equal(switches[1][3], keys)
+
+  const taps = [...work.matchAll(/<animateTransform[^>]+\/><use href="#paw-shape" x="[^"]+"\/>/g)]
+  assert.equal(taps.length, 2)
+  for (const [tap] of taps) {
+    const duration = Number(tap.match(/dur="([.\d]+)s"/)[1])
+    const advance = Number(tap.match(/begin="-([.\d]+)s"/)?.[1] ?? 0)
+    const rest = Number(tap.match(/keyTimes="([^"]+)"/)[1].split(';').at(-2))
+    assert.equal(Number(period), 14 * duration)
+    for (const time of keys.split(';').slice(1, -1)) {
+      const phase = ((time * period + advance) / duration) % 1
+      assert.ok(phase > rest, tap)
+    }
+  }
 })
 
 test('The onsen applies opacity once and preserves the still steam and ripples', () => {

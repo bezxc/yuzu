@@ -1,10 +1,13 @@
 import { motion as move, pulse, svg, use } from '../svg.mjs'
 import { artDefs, openEyeDefs, closedEyeDefs, sniff } from './model.mjs'
-import { states, activeStates, poseStyles } from './frames.mjs'
+import { bubble } from './dreaming.mjs'
+import * as focus from './focus.mjs'
+import * as oops from './oops.mjs'
+import * as yawn from './yawn.mjs'
+import { states, activeStates, poseStyles, tiltPeriod } from './frames.mjs'
 
 export { states }
 
-const tiltPeriod = 9.3
 const swing = (angle, time, delay, x, y) =>
   move(
     'rotate',
@@ -25,23 +28,39 @@ const napEyes = `<path fill="none" stroke="#43262a" stroke-width="4" d="M-44-53q
 const laugh = `<path fill="none" stroke="#43262a" stroke-width="4" d="M-44-50q8-11 16 0M18-50q9-11 18 0"/>`
 const steamHeart = `<path fill="#ff91a2" d="M0 9C-24-4-7-18 0-7C8-18 22-4 0 9"/>`
 const kiss = `<g transform="translate(63 -98)"><g opacity=".86">${move('translate', '0 8;0 0;4 -7;7 -13', 2.45)}${pulse('0;1;1;0', 2.45)}${steamHeart}</g></g>`
-const head = `<g transform="translate(-37 -81) scale(.86)"><g>${swing(-19, 6.4, 1, 1, 8)}${use('ear-shape')}</g></g>
-    <g transform="translate(36 -80) scale(-.87 .87)"><g>${swing(-24, 7.3, 2.8, 1, 8)}${use('ear-shape')}</g></g>
+const earShape = use('ear-shape')
+const head = (left, right) => `<g transform="translate(-37 -81) scale(.86)">${left}</g>
+    <g transform="translate(36 -80) scale(-.87 .87)">${right}</g>
     ${use('fur')}`
-const muzzle = (smile) =>
-  `<g transform="translate(1 4) scale(1.09)"><g>${sniff(1)}${use('nose')}${smile}</g></g>`
+const movingHead = (ear = earShape) =>
+  head(`<g>${swing(-19, 6.4, 1, 1, 8)}${ear}</g>`, `<g>${swing(-24, 7.3, 2.8, 1, 8)}${ear}</g>`)
+const muzzle = (smile, movement = sniff(1)) =>
+  `<g transform="translate(1 4) scale(1.09)"><g>${movement}${use('nose')}${smile}</g></g>`
 // The accessory trails the tilt, then rocks back once on its own pivot.
-const crown = (
-  curious,
-) => `<ellipse cx="-5" cy="-93" rx="20" ry="3.5" fill="#803728" opacity=".34"/>
-    <g transform="translate(-5 -92)"><g>${move('rotate', curious ? '0;0;5;-3;1;0' : '0;0;-3;2;-1;0', tiltPeriod, 1, '0;.63;.68;.75;.81;1')}${use('fruit')}</g></g>`
+const rock = (curious) =>
+  move('rotate', curious ? '0;0;5;-3;1;0' : '0;0;-3;2;-1;0', tiltPeriod, 1, '0;.63;.68;.75;.81;1')
+const crown = (curious) => `<ellipse cx="-5" cy="-93" rx="20" ry="3.5" fill="#803728" opacity=".34"/>
+    <g transform="translate(-5 -92)"><g>${rock(curious)}${use('fruit')}</g></g>`
+const restingMouth = `<path d="M-7-33v5m-10 2q6 5 10-2q5 5 10 1" stroke="#402122" stroke-width="2.9" fill="none"/>`
 const inline = (_, content) => content
-function face(state, layer, animated) {
+function face(state, layer, animated, catchFruit) {
   const bath = animated && state === 'bath',
     idle = state === 'idle',
     busy = state === 'busy',
     happy = state === 'happy'
+  if (idle && animated) {
+    const ears = movingHead(`<g>${yawn.ears}${earShape}</g>`)
+    const features = yawn.features(muzzle(restingMouth + yawn.mouth + bubble) + napEyes)
+    return ears + features + layer('crown', crown(false))
+  }
   const open = idle || happy ? '' : layer('open', awakeEyes)
+  if (catchFruit) {
+    return `<g>
+      ${layer('head', movingHead())}
+      ${muzzle(oops.mouth(restingMouth))}
+      ${oops.eyes(open)}${oops.crown(rock(true))}
+    </g>`
+  }
   const curious = animated && state === 'awake'
   const eyes = idle
     ? napEyes
@@ -51,17 +70,20 @@ function face(state, layer, animated) {
         ? `<g>${pulse('1;1;0;0;1;1', 12, 0, '0;.48;.50;.84;.86;1')}${open}</g>
    <g opacity="0">${pulse('0;0;1;1;0;0', 12, 0, '0;.48;.50;.84;.86;1')}${napEyes}</g>`
         : open
+  const gaze = busy && animated ? focus.eyes(eyes) : eyes
+  const specs = busy ? (animated ? focus.glasses : use('specs')) : ''
   const smile = happy
     ? `<path d="M-17-28Q-7-24 3-28Q2-16-6-16Q-15-16-17-28" fill="#421f29"/><path d="M-13-20Q-7-26 0-20Q-6-13-13-20" fill="#ff9b94"/>`
-    : `<path d="M-7-33v5m-10 2q6 5 10-2q5 5 10 1" stroke="#402122" stroke-width="2.9" fill="none"/>`
+    : restingMouth
   return `<g>
-    ${layer('head', head)}
+    ${layer('head', movingHead())}
     ${layer(happy ? 'grin' : 'muzzle', muzzle(smile))}
-    ${eyes}${busy ? use('specs') : ''}
+    ${gaze}${specs}
     ${layer(curious ? 'tilt' : 'crown', crown(curious))}
   </g>`
 }
 function paws(state, animated) {
+  if (state === 'idle' && animated) return yawn.paws
   if (state === 'happy') {
     const wave = move('rotate', '0;28;-9;25;-5;0;0', 2.9, 0.6, '0;.16;.29;.42;.56;.7;1')
     return `${use('paw-shape', -39)}<g transform="translate(43 -1)"><g>${wave}
@@ -70,19 +92,7 @@ function paws(state, animated) {
       <g fill="#803e37"><ellipse cy="-13" rx="6" ry="4"/><path d="M-7-20v.1M0-23v.1M7-20v.1" stroke="#803e37" stroke-width="4.6"/></g>
     </g></g>`
   }
-  if (state === 'busy' && animated)
-    return [-39, 36]
-      .map((x, i) => {
-        const tap = move(
-          'translate',
-          '0 0;-1 -5;0 1;0 0;0 0;1 -3;0 1;0 0;0 0',
-          1.98,
-          i * 0.26,
-          '0;.09;.16;.2;.35;.45;.51;.56;1',
-        )
-        return `<g>${tap}${use('paw-shape', x)}</g>`
-      })
-      .join('')
+  if (state === 'busy' && animated) return focus.paws
   return use('paw-shape', -39) + use('paw-shape', 36)
 }
 function expression(state) {
@@ -105,11 +115,12 @@ function expression(state) {
     )
     .join('')
 }
-export function actor(state, layer = inline, animated = true) {
+export function actor(state, layer = inline, animated = true, mandarin = true) {
   const idle = state === 'idle'
   const busy = state === 'busy'
   let body = use('body')
-  let head = face(state, layer, animated)
+  const catchFruit = animated && mandarin && state === 'awake'
+  let head = face(state, layer, animated, catchFruit)
   if (animated) {
     // Expand from the waterline. The shoulders lead the head by a fraction of a breath.
     const period = busy ? 3.2 : 4.7
@@ -121,11 +132,14 @@ export function actor(state, layer = inline, animated = true) {
       period,
     )
     const tilt = swing(state === 'awake' ? -6 : 3, tiltPeriod, 1, 0, -13)
+    if (idle) head = `<g>${yawn.stretch}${head}</g>`
     head = `<g>${bob}<g>${tilt}${head}</g></g>`
   }
   if (idle) head = `<g transform="rotate(-7 0 -12)">${head}</g>`
-  const effect = !animated && state === 'bath' ? '' : expression(state)
-  return `<g transform="translate(90 140)">${body}${head}${paws(state, animated)}${effect}</g>`
+  let effect = !animated && state === 'bath' ? '' : expression(state)
+  if (idle && animated) effect = `<g>${yawn.quiet}${effect}</g>`
+  const forepaws = catchFruit ? oops.paws : paws(state, animated)
+  return `<g transform="translate(90 140)">${body}${head}${forepaws}${effect}</g>`
 }
 export function single(state, align) {
   const defs = {
@@ -172,7 +186,7 @@ const blinkFrame = `<g transform="translate(90 ${140 + 2 * 156})">${use('body')}
 
 // Both animated sheets switch on the same closed-eye row. Sleeping Yuzu
 // never needs to load the open eyes, glasses, waving paw or typing loops.
-export function cast(variant) {
+export function cast(variant, { mandarin = true } = {}) {
   const sleeping = variant === 'idle'
   const animated = variant !== 'static'
   const poses = { idle: ['idle'], chat: activeStates, static: states }[variant]
@@ -181,9 +195,14 @@ export function cast(variant) {
     shared.set(id, content)
     return use(id)
   }
+  // Keep the blink rows neutral even if typing interrupts a yawn.
+  if (sleeping) {
+    layer('head', head(earShape, earShape))
+    layer('muzzle', muzzle(restingMouth, ''))
+  }
   const main = poses
     .map((state, i) => {
-      const pose = actor(state, layer, animated)
+      const pose = actor(state, layer, animated, mandarin)
       if (!animated) return at(i, pose)
       return sleeping ? pose : visibleIn(state, pose)
     })

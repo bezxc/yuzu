@@ -38,7 +38,9 @@ Yuzu pairs an ink-blue canvas with warm text and a honey accent. A fine border a
 
 Yuzu moves from the hot spring to the edge of your message box. Leave it empty and he dozes off. Hover to get a wave, start typing to wake him up, or send a prompt to see him put on his glasses while the agent works.
 
-Watch his whiskers twitch when he sniffs. His paws tap in turn as he works, and you can see the pads on his raised paw when he waves. A blink hides the switch between poses. If you prefer a quieter companion, Yuzu follows your system’s **Reduced Motion** setting and keeps all five poses.
+Watch his whiskers twitch when he sniffs. As he dozes off, he covers a yawn with one paw. A little bubble grows on his nose, wobbles, and pops. Try typing with the **Mandarin** accessory selected. If the fruit rolls off his head, Yuzu catches it and tosses it back up.
+
+While he works, his paws tap in turn until his glasses slip. He pauses to nudge them back up, blinks, and gets back to typing. Look for the pads on his raised paw when he waves. A blink hides the switch between poses. If you prefer a quieter companion, Yuzu follows your system’s **Reduced Motion** setting and keeps all five poses.
 
 The presets use **Auto**. Each new pose plays at full speed for 12 seconds, then rests on a still frame until the pose changes. The hot spring settles too. During a long reply, the border and star stay visible after their initial pulses. Choose **Normal** in Studio for continuous motion, **Slow** for longer loops, or **Off** for still poses.
 
