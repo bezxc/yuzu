@@ -37,6 +37,7 @@ test('CPU accounting matches stable PIDs, sums renderers and normalizes by wall 
   }
   assert.deepEqual(measureDelta(start, end), {
     total: 62.5,
+    render: 37.5,
     browser: 12.5,
     renderer: 25,
     gpu: 12.5,
@@ -58,7 +59,7 @@ test('Median handles even and odd sample sizes and missing memory readings', () 
 
 test('The interface comparison leaves scene and character artwork unchanged', () => {
   const { full, frozen, artOnly } = scenarios('busy', { compareInterface: true })
-  const art = (css) => css.match(/--capy-(?:lake|effects|bath|cast|idle):url[^\n]+/g)
+  const art = (css) => css.match(/--capy-(?:still-)?(?:lake|effects|bath|cast|idle):url[^\n]+/g)
   assert.ok(full.css.startsWith(catalog.shell))
   assert.ok(frozen.css.startsWith(full.css))
   assert.doesNotMatch(artOnly.css, /yuzu-rim|yuzu-spark|--yuzu-accent/)
@@ -91,4 +92,15 @@ test('Layer controls independently hide the character and the landscape', () => 
   assert.match(noActor.css, /--capy-bath:none!important/)
   assert.match(noScene.css, /--capy-lake:none!important/)
   assert.match(scenarios('idle', { layers: true }).noActor.css, /--capy-idle:none!important/)
+})
+
+test('Rest comparison waits for still artwork and keeps Normal continuous', () => {
+  const { normal, auto } = scenarios('bath', { rest: true })
+  assert.doesNotMatch(normal.css, /@keyframes yuzu-rest-/)
+  assert.match(auto.css, /@keyframes yuzu-rest-bath/)
+  const status = { visible: true, actor: true, scene: true, effects: true, animated: false }
+  validatePreview('bath', 'auto', auto, status)
+  for (const active of [{ animated: true }, { running: true }]) {
+    assert.throws(() => validatePreview('bath', 'auto', auto, { ...status, ...active }), /settle/)
+  }
 })

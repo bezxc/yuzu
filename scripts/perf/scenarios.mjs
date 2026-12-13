@@ -1,7 +1,7 @@
 import { catalog } from '../catalog.mjs'
 import { createThemeEngine } from '../../src/theme/engine.mjs'
 
-const config = { scene: 'winter', hat: 'beanie' }
+const config = { scene: 'winter', hat: 'beanie', speed: 'normal' }
 const { compose } = createThemeEngine(catalog)
 const current = compose(config).theme.css
 const freezeRim = 'html.dark [data-slot="composer-host"]::after{animation:none!important}'
@@ -11,6 +11,18 @@ const freezeCaret =
 export function scenarios(pose, options = {}) {
   const full = { css: current, rim: true, caret: true }
   const frozen = { css: current + freezeRim + freezeCaret, rim: false, caret: false }
+  if (options.rest) {
+    return {
+      interface: { css: catalog.shell, rim: false, caret: false },
+      normal: full,
+      auto: {
+        css: compose({ ...config, speed: 'auto' }).theme.css,
+        rim: false,
+        caret: false,
+        rest: true,
+      },
+    }
+  }
   if (options.compareInterface) {
     const minimal = createThemeEngine({ ...catalog, shell: '', signals: '' })
     const artOnly = { css: minimal.compose(config).theme.css, rim: false, caret: false }
@@ -64,7 +76,10 @@ export function startPreview(css, pose) {
 }
 
 export function previewStatus() {
-  const names = document.getAnimations().map((a) => a.animationName)
+  const names = document
+    .getAnimations()
+    .filter((a) => a.playState === 'running')
+    .map((a) => a.animationName)
   const streaming = document.querySelector('.chat-markdown[data-streaming]')
   const host = document.querySelector('h1') || document.querySelector('form')
   const bath = host.matches('h1')
@@ -80,6 +95,8 @@ export function previewStatus() {
   return {
     visible: document.visibilityState === 'visible',
     actor: visible(front[0]),
+    running: names.some((name) => name?.startsWith('yuzu-')),
+    animated: [...front, ...back].some((image) => image.includes('%3Canimate')),
     scene: visible(back.at(-1)),
     effects: visible(front[1] ?? (back.length > 1 ? back[0] : null)),
     rim: names.includes('yuzu-rim'),
@@ -90,6 +107,7 @@ export function previewStatus() {
 
 export function validatePreview(pose, name, scenario, status) {
   if (!status?.visible) throw Error('Preview did not start')
+  if (scenario.rest && (status.animated || status.running)) throw Error('Auto did not settle')
   if (pose === 'busy') {
     if (!status.steps) throw Error('The streaming simulation stalled')
     if (

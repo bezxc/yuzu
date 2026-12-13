@@ -34,28 +34,17 @@ test('SVG layers reference existing IDs', () => {
   }
 })
 
-test('Normal and reduced motion share only the static landscape', () => {
-  const [normal, reduced] = theme.css
-    .split('/* Yuzu artwork */')[1]
-    .split('@media (prefers-reduced-motion:reduce)')
-  for (const [css, animated] of [
-    [normal, true],
-    [reduced, false],
-  ]) {
-    const assets = [
-      ...css.matchAll(
-        /--capy-(lake|effects|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g,
-      ),
-    ]
-    assert.deepEqual(
-      assets.map((m) => m[1]),
-      animated ? ['lake', 'effects', 'cast', 'bath', 'idle'] : ['effects', 'cast'],
-    )
-    for (const [, name, source] of assets) {
-      const svg = decodeURIComponent(source)
-      assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), name)
-      assert.equal(svg.includes('<animate'), animated && name !== 'lake', name)
-    }
+test('Auto embeds one landscape and separate live and still artwork', () => {
+  const assets = [...theme.css.matchAll(/--capy-([a-z-]+):url\("data:image\/svg\+xml,([^"]+)"\)/g)]
+  assert.deepEqual(
+    assets.map((m) => m[1]),
+    ['lake', 'effects', 'cast', 'bath', 'idle', 'still-effects', 'still-cast'],
+  )
+  for (const [, name, source] of assets) {
+    const svg = decodeURIComponent(source)
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), name)
+    const animated = name !== 'lake' && !name.startsWith('still-')
+    assert.equal(svg.includes('<animate'), animated, name)
   }
   assert.ok(theme.css.length <= 100_000)
   assert.doesNotMatch(theme.css, /@import|image-set\(|url\(\s*["']?(?:https?:|file:|\/\/)/i)
@@ -138,7 +127,7 @@ test('Pose transitions share a closed-eye frame', () => {
   assert.doesNotMatch(idle, /<style>|id="(?:specs|glass|eye|work|open|grin|tilt)"/)
   assert.match(idle, /id="breath"/)
   assert.match(idle, /rotate\(-4\)/)
-  assert.match(theme.css, /background-image:var\(--capy-active,var\(--capy-idle\)\)/)
+  assert.match(theme.css, /background-image:var\(--capy-active\)/)
   for (const name of states) {
     if (name === 'bath') continue
     assert.ok(theme.css.includes('--capy-pose:yuzu-' + name), name)

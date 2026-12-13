@@ -34,6 +34,6 @@ ${spark}{
 export const signals = `@media (forced-colors:none) and (prefers-reduced-motion:no-preference){
 @keyframes yuzu-rim{0%,100%{opacity:.34}50%{opacity:.94}}
 @keyframes yuzu-spark{0%,100%{opacity:.52;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
-${rim}{animation:yuzu-rim 3.6s ease-in-out infinite}
-${spark}{animation:yuzu-spark 1.8s ease-in-out infinite}
+${rim}{animation:yuzu-rim 3.6s ease-in-out var(--yuzu-pulses,infinite)}
+${spark}{animation:yuzu-spark 1.8s ease-in-out var(--yuzu-sparks,infinite)}
 }`

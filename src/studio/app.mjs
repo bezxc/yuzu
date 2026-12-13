@@ -42,8 +42,16 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
       $('#' + group).append(button)
     }
   }
+  function replay() {
+    // Let Studio replay a settled pose without reloading the iframe.
+    for (const animation of frame.contentDocument.getAnimations()) {
+      if (animation.animationName?.startsWith('yuzu-') && animation.playState === 'finished')
+        animation.play()
+    }
+  }
   function show(next) {
     frame.contentWindow.show(next)
+    if (config.speed === 'auto') replay()
   }
   function setPose(next) {
     pose = next
@@ -70,6 +78,7 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
     const { theme, previewCss } = compose(config)
     save(theme)
     for (const key of ['scene', 'speed', 'hat', 'accent']) choose(key, config[key])
+    $('#rest').hidden = config.speed !== 'auto'
     $('#sceneName').textContent = choices.scene[config.scene]
     $('#weatherLabel').textContent = config.scene === 'winter' ? 'Snowfall' : 'Falling petals'
     $('#weather').checked = config.weather
@@ -85,6 +94,7 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
     const doc = frame.contentDocument
     doc.documentElement.style.removeProperty('--capy-size')
     doc.querySelector('#theme').textContent = previewCss()
+    if (config.speed === 'auto') replay()
   }
 
   $('#logo').src = icons.logo

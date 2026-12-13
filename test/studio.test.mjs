@@ -26,7 +26,7 @@ test('The small Studio frame gets the same art without the T3 window height cuto
   assert.match(theme.css, /min-height:440px/)
   assert.match(theme.css, /max-height:555px/)
   assert.doesNotMatch(embedded, /min-height:440px|max-height:555px/)
-  const images = (css) => css.match(/--capy-(?:lake|effects|cast|bath|idle):url[^\n]+/g)
+  const images = (css) => css.match(/--capy-(?:still-)?(?:lake|effects|cast|bath|idle):url[^\n]+/g)
   assert.deepEqual(images(embedded), images(theme.css))
 })
 
@@ -84,7 +84,7 @@ test('Each export includes only the selected scene, weather, accessory and motio
     assert.ok(css.includes('clamp(49px,7.3vh,70px) * 1.4'))
     const art = [
       ...css.matchAll(
-        /--capy-(?:lake|effects|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g,
+        /--capy-(?:still-)?(?:lake|effects|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g,
       ),
     ].map((m) => decodeURIComponent(m[1]).replaceAll("'", '"'))
     assert.equal(art.length, speed === 'off' ? 3 : 7)
@@ -154,5 +154,30 @@ test('Reusing the last artwork preserves the exported theme after switching sett
     const actual = engine.compose(config)
     assert.deepEqual(actual.theme, expected.theme)
     assert.equal(actual.previewCss(), expected.previewCss())
+  }
+})
+
+test('Auto rests per pose and reuses the same still artwork as Off', () => {
+  const { css } = compose().theme
+  assert.equal(defaults.speed, 'auto')
+  const stillImages = (css) => css.match(/--capy-still-(?:effects|cast):url[^\n]+/g)
+  assert.deepEqual(stillImages(css), stillImages(compose({ speed: 'off' }).theme.css))
+  for (const pose of catalog.states.slice(1)) {
+    assert.ok(css.includes('--capy-rest:yuzu-rest-' + pose))
+    assert.ok(
+      css.includes('@keyframes yuzu-rest-' + pose + '{to{background:var(--capy-still-cast)'),
+    )
+  }
+  assert.match(
+    css,
+    /--capy-column 0s linear 140ms allow-discrete,--capy-active 0s linear 140ms allow-discrete/,
+  )
+  assert.match(css, /var\(--capy-rest\) 0s 12s forwards/)
+  assert.match(css, /yuzu-rest-bath 0s 12s forwards/)
+  assert.match(css, /yuzu-rest-lake 0s 12s forwards/)
+  assert.match(css, /--yuzu-pulses:3;--yuzu-sparks:6/)
+  for (const speed of ['normal', 'slow', 'off']) {
+    assert.equal(settings({ speed }).speed, speed)
+    assert.doesNotMatch(compose({ speed }).theme.css, /@keyframes yuzu-rest-|--yuzu-pulses:/)
   }
 })

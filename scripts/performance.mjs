@@ -10,6 +10,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     interface: { type: 'boolean' },
+    rest: { type: 'boolean' },
     layers: { type: 'boolean' },
     pose: { type: 'string' },
     rounds: { type: 'string', default: '3' },
@@ -25,9 +26,10 @@ if (!Number.isSafeInteger(rounds) || rounds < 1 || !Number.isSafeInteger(seconds
   throw Error('Use positive integers for --rounds and --seconds')
 if (values.pose !== undefined && !poses.includes(values.pose))
   throw Error('Choose --pose idle, busy or bath')
-if (positionals.length + Number(!!values['interface']) + Number(!!values.layers) > 1)
-  throw Error('Choose one of --interface, --layers or a previous theme JSON')
-const options = { compareInterface: values['interface'], layers: values.layers }
+const comparisons = [values['interface'], values.layers, values.rest].filter(Boolean)
+if (positionals.length + comparisons.length > 1)
+  throw Error('Choose one of --interface, --layers, --rest or a previous theme JSON')
+const options = { compareInterface: values['interface'], layers: values.layers, rest: values.rest }
 if (positionals.length) {
   options.previous = JSON.parse(readFileSync(positionals[0], 'utf8')).css
   if (typeof options.previous !== 'string') throw Error('Expected a theme JSON with CSS')
@@ -59,6 +61,11 @@ async function measure(send, pose, name, scenario, trace) {
   await page('Performance.enable')
   await wait(1800)
   const status = () => evaluate(`(${previewStatus})()`)
+  if (scenario.rest) {
+    const active = await status()
+    if (!active.animated) throw Error('Auto did not start')
+    await wait(11000)
+  }
   const initial = await status()
   validatePreview(pose, name, scenario, initial)
   async function sample() {
@@ -128,6 +135,7 @@ function tables(rows) {
   }
   display({
     total: 'CPU %',
+    render: 'Renderer + GPU %',
     renderer: 'Renderer %',
     gpu: 'GPU proc %',
     browser: 'Browser %',

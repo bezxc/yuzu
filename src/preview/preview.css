@@ -166,6 +166,7 @@ form {
   --capy-active: var(--capy-cast);
   --capy-column: 4;
   --capy-pose: yuzu-happy;
+  --capy-rest: yuzu-rest-happy;
 }
 footer {
   margin-top: 16px;

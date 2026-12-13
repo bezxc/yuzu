@@ -29,6 +29,7 @@ export function measureDelta(start, end) {
   const rate = (key) => (end.metrics[key] - start.metrics[key]) / seconds
   return {
     total: Object.values(cpu).reduce((sum, n) => sum + n, 0),
+    render: cpu.renderer + cpu.gpu,
     ...cpu,
     main: 100 * rate('TaskDuration'),
     styles: rate('RecalcStyleCount'),

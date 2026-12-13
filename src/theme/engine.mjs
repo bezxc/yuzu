@@ -13,7 +13,7 @@ export const defaults = {
   weather: true,
   hat: 'orange',
   size: 100,
-  speed: 'normal',
+  speed: 'auto',
   accent: '#efce85',
 }
 export const chatSize = (size) =>
@@ -67,12 +67,15 @@ export function createThemeEngine(catalog) {
         images.idle = sprite(config, 'idle')
       }
       return Object.entries(images)
-        .map(([name, asset]) => `--capy-${name}:${format(asset)};`)
+        .map(([name, asset]) => `--capy-${reduce ? 'still-' : ''}${name}:${format(asset)};`)
         .join('\n')
     }
-    const images = `--capy-lake:${encode(scenes[scene].landscape)};\n` + vars(!animated)
-    const reducedImages = animated ? vars(true) : null
-    lastArt = { key, images, reducedImages }
+    const images = [
+      `--capy-lake:${encode(scenes[scene].landscape)};`,
+      animated ? vars(false) : '',
+      vars(true),
+    ].join('\n')
+    lastArt = { key, images }
     return lastArt
   }
 
@@ -80,7 +83,7 @@ export function createThemeEngine(catalog) {
     const config = settings(input)
     const { scene, size, speed, accent } = config
     const { palettes, styles } = catalog
-    const { images, reducedImages } = artwork(config)
+    const { images } = artwork(config)
     const animated = speed !== 'off'
     const css = (embedded) => `
 /* Yuzu artwork */
@@ -89,17 +92,11 @@ ${images}
 --capy-height:clamp(86px,20vh,204px);
 --capy-size:${chatSize(size)}
 }
-${
-  animated
-    ? `@media (prefers-reduced-motion:reduce){.dark{
-${reducedImages}
-}}`
-    : ''
-}
 @media (forced-colors:none)${embedded ? '' : ' and (min-height:440px)'}{
 ${styles.layout}
 }
 ${animated ? styles.motion : ''}
+${speed === 'auto' ? styles.rest : ''}
 ${embedded ? '' : styles.compact}`
 
     const colors = Object.fromEntries(

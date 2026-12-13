@@ -87,6 +87,9 @@ export async function withChrome(run) {
     await run(send)
     await send('Browser.close')
   } finally {
+    // A failed validation can leave unread DevTools events in the pipe.
+    // Close it so Node can deliver "close" and report the original error.
+    child.stdio[4]?.destroy()
     if (child.exitCode === null) child.kill()
     await closed
     rmSync(profile, { recursive: true, force: true, maxRetries: 3 })
