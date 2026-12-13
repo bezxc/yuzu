@@ -105,6 +105,12 @@ test('Each export includes only the selected scene, weather, accessory and motio
     }
     for (const svg of art.slice(-2)) assert.doesNotMatch(svg, /<animate/)
     if (speed === 'off') assert.doesNotMatch(css, /@keyframes yuzu-/)
+    if (idle) {
+      assert.ok(idle.includes(speed === 'slow' ? 'dur="49.5s"' : 'dur="30s"'))
+      assert.ok(actor.includes(speed === 'slow' ? 'dur="45.738s"' : 'dur="27.72s"'))
+      const catchPeriod = speed === 'slow' ? '46.035s' : '27.9s'
+      assert.equal(actor.includes(`dur="${catchPeriod}"`), hat === 'orange')
+    }
     if (speed === 'slow') {
       assert.ok(effects.includes('dur="6.93s"'))
       assert.ok(bath.includes('dur="19.8s"'))
