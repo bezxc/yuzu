@@ -1,145 +1,167 @@
-// Run a private, headless Chrome with a fresh profile and no debugging port.
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { setTimeout as wait } from 'node:timers/promises'
-import { catalog } from './catalog.mjs'
+import { parseArgs } from 'node:util'
 import { previewPage } from './pages.mjs'
-import { createThemeEngine } from '../src/theme/engine.mjs'
+import { withChrome, traceFrames } from './perf/chrome.mjs'
+import { measureDelta, residentMiB, median } from './perf/metrics.mjs'
+import { scenarios, startPreview, previewStatus, validatePreview } from './perf/scenarios.mjs'
 
-const chrome =
-  process.env.CHROME_PATH ||
-  (process.platform === 'darwin'
-    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-    : 'google-chrome')
-const config = { scene: 'winter', hat: 'beanie' }
-const { compose } = createThemeEngine(catalog)
-const baseline = process.argv[2]
-const themes = baseline
-  ? { previous: JSON.parse(readFileSync(baseline, 'utf8')).css }
-  : { base: catalog.base.css, off: compose({ ...config, speed: 'off' }).theme.css }
-if (baseline && typeof themes.previous !== 'string') throw Error('Expected a theme JSON with CSS')
-themes.current = compose(config).theme.css
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    'space-black': { type: 'boolean' },
+    layers: { type: 'boolean' },
+    pose: { type: 'string' },
+    rounds: { type: 'string', default: '3' },
+    seconds: { type: 'string', default: '5' },
+    trace: { type: 'boolean' },
+    json: { type: 'boolean' },
+  },
+})
 const poses = ['idle', 'busy', 'bath']
-const rounds = 3
-const duration = 5000
-
-// Only one DevTools request is outstanding. Ignore unsolicited events.
-function protocol(child) {
-  let id = 0
-  let buffer = ''
-  const input = child.stdio[4].setEncoding('utf8')[Symbol.asyncIterator]()
-  return async (method, params = {}, sessionId) => {
-    child.stdio[3].write(JSON.stringify({ id: ++id, method, params, sessionId }) + '\0')
-    while (true) {
-      const end = buffer.indexOf('\0')
-      if (end < 0) {
-        const { value, done } = await input.next()
-        if (done) throw Error('Chrome closed during ' + method)
-        buffer += value
-        continue
-      }
-      const message = JSON.parse(buffer.slice(0, end))
-      buffer = buffer.slice(end + 1)
-      if (message.id !== id) continue
-      if (message.error) throw Error(message.error.message)
-      return message.result
-    }
-  }
+const rounds = Number(values.rounds)
+const seconds = Number(values.seconds)
+if (!Number.isSafeInteger(rounds) || rounds < 1 || !Number.isSafeInteger(seconds) || seconds < 1)
+  throw Error('Use positive integers for --rounds and --seconds')
+if (values.pose !== undefined && !poses.includes(values.pose))
+  throw Error('Choose --pose idle, busy or bath')
+if (positionals.length + Number(!!values['space-black']) + Number(!!values.layers) > 1)
+  throw Error('Choose one of --space-black, --layers or a previous theme JSON')
+const options = { spaceBlack: values['space-black'], layers: values.layers }
+if (positionals.length) {
+  options.previous = JSON.parse(readFileSync(positionals[0], 'utf8')).css
+  if (typeof options.previous !== 'string') throw Error('Expected a theme JSON with CSS')
 }
+const viewport = { width: 1280, height: 820, deviceScaleFactor: 2, mobile: false }
+const html = previewPage('')
+const log = values.json ? console.error : console.log
 
-async function measure(send, css, pose) {
+async function measure(send, pose, name, scenario, trace) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
   const page = (method, params) => send(method, params, sessionId)
-  await page('Emulation.setDeviceMetricsOverride', {
-    width: 1280,
-    height: 820,
-    deviceScaleFactor: 2,
-    mobile: false,
-  })
+  async function evaluate(expression) {
+    const { result, exceptionDetails } = await page('Runtime.evaluate', {
+      expression,
+      returnByValue: true,
+    })
+    if (exceptionDetails)
+      throw Error(exceptionDetails.exception?.description || exceptionDetails.text)
+    return result.value
+  }
+  await page('Emulation.setDeviceMetricsOverride', viewport)
   await page('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
   })
   const { frameTree } = await page('Page.getFrameTree')
-  await page('Page.setDocumentContent', { frameId: frameTree.frame.id, html: previewPage('') })
-  const check = await page('Runtime.evaluate', {
-    expression: `document.querySelector('#theme').textContent = ${JSON.stringify(css)};
-      show('${pose}'); document.visibilityState`,
-  })
-  if (check.result.value !== 'visible') throw Error('Preview did not start')
+  await page('Page.setDocumentContent', { frameId: frameTree.frame.id, html })
+  await evaluate(`(${startPreview})(${JSON.stringify(scenario.css)}, "${pose}")`)
   await page('Performance.enable')
   await wait(1800)
+  const status = () => evaluate(`(${previewStatus})()`)
+  const initial = await status()
+  validatePreview(pose, name, scenario, initial)
   async function sample() {
     const { metrics } = await page('Performance.getMetrics')
     const { processInfo } = await send('SystemInfo.getProcessInfo')
-    const task = metrics.find((m) => m.name === 'TaskDuration').value
     return {
       time: performance.now(),
-      task,
-      cpu: new Map(processInfo.map((p) => [p.id, p.cpuTime])),
+      metrics: Object.fromEntries(metrics.map((m) => [m.name, m.value])),
+      processes: processInfo,
     }
   }
   const start = await sample()
-  await wait(duration)
+  await wait(seconds * 1000)
   const end = await sample()
-  await send('Target.closeTarget', { targetId })
-  let cpu = 0
-  for (const [id, seconds] of end.cpu) {
-    if (start.cpu.has(id)) cpu += seconds - start.cpu.get(id)
+  const final = await status()
+  validatePreview(pose, name, scenario, final)
+  if (pose === 'busy' && final.steps <= initial.steps)
+    throw Error('Streaming stopped during measurement')
+  const result = {
+    ...measureDelta(start, end),
+    rssMiB: residentMiB(end.processes),
+    updates: final.steps - initial.steps,
   }
-  const elapsed = (end.time - start.time) / 1000
-  return { cpu: (100 * cpu) / elapsed, main: (100 * (end.task - start.task)) / elapsed }
+  if (trace) result.trace = await traceFrames(send)
+  await send('Target.closeTarget', { targetId })
+  return result
 }
-
-const median = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)].toFixed(1)
 
 async function compare(send, pose) {
-  const samples = Object.fromEntries(Object.keys(themes).map((key) => [key, []]))
+  const variants = scenarios(pose, options)
+  const samples = Object.fromEntries(Object.keys(variants).map((key) => [key, []]))
   for (let round = 0; round < rounds; round++) {
-    const order = Object.keys(themes)
-    if (round % 2) order.reverse()
+    const keys = Object.keys(variants)
+    const offset = round % keys.length
+    const order = keys.slice(offset).concat(keys.slice(0, offset))
     for (const key of order) {
-      const result = await measure(send, themes[key], pose)
+      const result = await measure(send, pose, key, variants[key], values.trace && round === 0)
       samples[key].push(result)
-      console.log(pose, key, round + 1, result.cpu.toFixed(1) + '% CPU')
+      log(
+        pose,
+        key,
+        round + 1,
+        result.total.toFixed(1) + '% CPU',
+        result.main.toFixed(1) + '% main',
+      )
     }
   }
-  return Object.entries(samples).map(([variant, runs]) => ({
-    pose,
-    variant,
-    'CPU %': median(runs.map((r) => r.cpu)),
-    'Main thread %': median(runs.map((r) => r.main)),
-  }))
+  return Object.entries(samples).map(([variant, runs]) => ({ pose, variant, runs }))
 }
 
-const profile = mkdtempSync(join(tmpdir(), 'yuzu-bench-'))
-const child = spawn(
-  chrome,
-  [
-    '--headless',
-    '--remote-debugging-pipe',
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-background-networking',
-    '--user-data-dir=' + profile,
-    'about:blank',
-  ],
-  { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
-)
-const closed = once(child, 'close').catch(() => {})
-try {
-  await once(child, 'spawn')
-  const send = protocol(child)
-  console.log((await send('Browser.getVersion')).product, '1280 × 820, DPR 2, Winter Beanie')
-  const rows = []
-  for (const pose of poses) rows.push(...(await compare(send, pose)))
-  console.table(rows)
-  await send('Browser.close')
-} finally {
-  if (child.exitCode === null) child.kill()
-  await closed
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 })
+function tables(rows) {
+  function display(columns) {
+    console.table(
+      rows.map(({ pose, variant, runs }) => {
+        const row = { pose, variant }
+        for (const [key, label] of Object.entries(columns)) {
+          const value = median(runs.map((run) => run[key]))
+          row[label] = value === null ? 'n/a' : +value.toFixed(2)
+        }
+        if (columns.total) {
+          const totals = runs.map((run) => run.total)
+          row['CPU range'] = Math.min(...totals).toFixed(1) + '–' + Math.max(...totals).toFixed(1)
+        }
+        return row
+      }),
+    )
+  }
+  display({
+    total: 'CPU %',
+    renderer: 'Renderer %',
+    gpu: 'GPU proc %',
+    browser: 'Browser %',
+    other: 'Other %',
+    main: 'Main %',
+    rssMiB: 'RSS MiB',
+    heapMiB: 'JS MiB',
+  })
+  display({
+    styles: 'Styles/s',
+    styleMs: 'Style ms/s',
+    layouts: 'Layouts/s',
+    layoutMs: 'Layout ms/s',
+    updates: 'Text updates',
+  })
+  if (values.trace) {
+    log(
+      'Separate 2 s trace, drawn and dropped frame events, paint events and summed paint duration',
+    )
+    console.table(
+      rows.map(({ pose, variant, runs }) => {
+        const { paintMs, ...counts } = runs[0].trace
+        return { pose, variant, ...counts, paintMs: +paintMs.toFixed(2) }
+      }),
+    )
+  }
 }
+
+await withChrome(async (send) => {
+  const { product } = await send('Browser.getVersion')
+  log(product, '1280 × 820, DPR 2, Winter Beanie,', rounds, '×', seconds, 's')
+  await wait(2500)
+  const rows = []
+  for (const pose of values.pose ? [values.pose] : poses) rows.push(...(await compare(send, pose)))
+  if (values.json) console.log(JSON.stringify({ product, viewport, rounds, seconds, rows }))
+  else tables(rows)
+})

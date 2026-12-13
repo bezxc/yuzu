@@ -71,11 +71,26 @@ Open `dist/studio.html` to customize the theme or `dist/preview.html` to test ty
 
 Run `npm run budget` to see how much CSS each preset uses and which combination of Studio settings takes the most space. The report counts the encoded scene and character separately for animated and reduced motion.
 
-Run `npm run perf` with Google Chrome installed to compare Winter Beanie, its static version and the base theme. Set `CHROME_PATH` if Chrome is outside its default location. To compare with an earlier export, run `npm run perf -- /path/to/previous-beanie.json`. Use a trusted local theme file.
-
-The benchmark uses a temporary Chrome profile and the mock chat. It reports the median of three five-second samples per pose after warm-up, alternating the order. CPU includes Chrome processes present at both ends of a sample (100% is one logical core). Main thread measures the fraction of time the page spends executing tasks. Compare runs on the same machine under similar conditions. These numbers describe the preview only.
-
 For a faster edit cycle, run `npm run dev` and refresh the page after each rebuild.
+
+### Profiling
+
+Run `npm run perf` with Google Chrome installed. Set `CHROME_PATH` if Chrome is outside its default location. The benchmark opens a temporary headless profile and compares Space Black, Winter Beanie with character and scene motion off, and the full theme. Pass a trusted export as `npm run perf -- /path/to/previous-beanie.json` to compare two versions.
+
+| Command | Comparison |
+| --- | --- |
+| `npm run perf -- --space-black` | Full theme and the same Yuzu artwork on the mock chat without Space Black CSS. During streaming, `frozen` keeps Space Black and pauses the rim and caret animations. |
+| `npm run perf -- --layers --pose busy` | Full theme, hidden character, both effects static, static rim only, static caret only. |
+| `npm run perf -- --layers --pose bath` | Full theme, hidden character, hidden landscape. |
+| `npm run perf -- --layers --pose idle` | Sleeping Yuzu and the same chat with the character hidden. |
+
+The default run covers `idle`, `busy` and `bath`. Use `--pose` for one pose. During `busy`, the benchmark updates a child element in the response every 80 ms and checks that the expected animations run. Older results with a fixed text node omitted the streaming caret. Results describe a local preview. The full T3 Code conversation and model inference run outside this benchmark.
+
+- `--rounds 3 --seconds 5` sets the default sample count and duration. Each page warms up for 1.8 seconds. Variant order rotates each round. Compare medians and the spread of individual runs on the same machine.
+- CPU is the sum of CPU time deltas for Chrome processes present at both endpoints. 100% is one logical core. The GPU process column measures CPU time spent by that process. Hardware GPU utilization requires separate tools. Each column has its own median.
+- Main thread is the fraction of time spent on page tasks. Style and layout figures are counts and milliseconds per second. JS heap and summed process RSS are end-of-sample snapshots. RSS on macOS and Linux can count shared memory more than once. The heap includes preview scripts and RSS includes the browser itself.
+- `--trace` adds a separate two-second trace after the first timed sample per variant and pose. It counts Chrome DrawFrame, DroppedFrame and Paint events and sums Paint event durations. These diagnostic events are separate from physical display refreshes.
+- `npm run --silent perf -- --space-black --trace --json > profile.json` saves raw samples for analysis. Progress goes to stderr.
 
 ## Project structure
 
