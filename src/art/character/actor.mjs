@@ -1,5 +1,8 @@
 import { motion as move, pulse, svg, use } from '../svg.mjs'
-import { artDefs, sniff } from './model.mjs'
+import { artDefs, openEyeDefs, closedEyeDefs, sniff } from './model.mjs'
+import { states, activeStates, poseStyles } from './frames.mjs'
+
+export { states }
 
 const tiltPeriod = 9.3
 const swing = (angle, time, delay, x, y) =>
@@ -38,7 +41,7 @@ function face(state, layer, animated) {
     idle = state === 'idle',
     busy = state === 'busy',
     happy = state === 'happy'
-  const open = layer('open', awakeEyes)
+  const open = idle || happy ? '' : layer('open', awakeEyes)
   const curious = animated && state === 'awake'
   const eyes = idle
     ? napEyes
@@ -102,7 +105,6 @@ function expression(state) {
     )
     .join('')
 }
-export const states = ['bath', 'idle', 'awake', 'busy', 'happy']
 export function actor(state, layer = inline, animated = true) {
   const idle = state === 'idle'
   const busy = state === 'busy'
@@ -125,53 +127,70 @@ export function actor(state, layer = inline, animated = true) {
   const effect = !animated && state === 'bath' ? '' : expression(state)
   return `<g transform="translate(90 140)">${body}${head}${paws(state, animated)}${effect}</g>`
 }
-export const single = (state) => svg('0 0 180 156', '<defs>' + artDefs + '</defs>' + actor(state))
-// The contact sheet stays a single row. The animated theme uses two extra
-// rows so the column can change while every pose shows the same blink.
-const at = (col, row, artwork) =>
-  `<g transform="translate(${180 * col} ${156 * row})">${artwork}</g>`
+export function single(state, align) {
+  const defs = {
+    bath: openEyeDefs,
+    idle: closedEyeDefs,
+    awake: openEyeDefs,
+    busy: artDefs,
+    happy: closedEyeDefs,
+  }[state]
+  return svg('0 0 180 156', '<defs>' + defs + '</defs>' + actor(state), align)
+}
+// Studio thumbnails, reduced motion and the contact sheet use a static layout.
+const at = (col, artwork) => `<g transform="translate(${180 * col} 0)">${artwork}</g>`
+const rest = states.map((s, i) => at(i, actor(s))).join('')
+export const sheet = svg('0 0 900 156', '<defs>' + artDefs + '</defs>' + rest)
 
-function between(state) {
-  const drowsy = state === 'idle'
-  const eyes = drowsy
+const visibleIn = (poses, artwork) => `<g class="${poses}" display="none">${artwork}</g>`
+
+function between(sleeping) {
+  const halfOpen = `<g transform="translate(0 -52) scale(1 .45)">${use('eye', -36)}${use('eye', 27)}</g>`
+  const eyes = sleeping
     ? napEyes
-    : state === 'happy'
-      ? laugh
-      : `<g transform="translate(0 -52) scale(1 .45)">${use('eye', -36)}${use('eye', 27)}</g>`
-  return `<g transform="translate(90 140)">
+    : visibleIn('happy', laugh) +
+      visibleIn('awake busy', halfOpen) +
+      visibleIn('busy', '<use href="#specs" y="10" opacity=".76"/>')
+  const paw = sleeping
+    ? use('paw-shape', 36)
+    : visibleIn('happy', use('paw-shape', 42, -9)) + visibleIn('awake busy', use('paw-shape', 36))
+  return `<g transform="translate(90 ${140 + 156})">
     ${use('body')}
-    <g transform="translate(0 3) rotate(${drowsy ? -4 : 0})">
-      ${use('head')}${use('muzzle')}${eyes}
-      ${state === 'busy' ? '<use href="#specs" y="10" opacity=".76"/>' : ''}
-      ${use('crown')}
+    <g transform="translate(0 3)">
+      <g${sleeping ? ' transform="rotate(-4)"' : ''}>
+        ${use('head')}${use('muzzle')}${eyes}${use('crown')}
+      </g>
     </g>
-    ${use('paw-shape', -39)}${state === 'happy' ? use('paw-shape', 42, -9) : use('paw-shape', 36)}
+    ${use('paw-shape', -39)}
+    ${paw}
   </g>`
 }
 
-const rest = states.map((s, i) => at(i, 0, actor(s))).join('')
-export const sheet = svg('0 0 900 156', '<defs>' + artDefs + '</defs>' + rest)
+const blinkFrame = `<g transform="translate(90 ${140 + 2 * 156})">${use('body')}<g transform="translate(0 5)">
+  ${use('head')}${use('muzzle')}${napEyes}${use('crown')}
+</g>${use('paw-shape', -39)}${use('paw-shape', 36)}</g>`
 
-export function cast(animated) {
+// Both animated sheets switch on the same closed-eye row. Sleeping Yuzu
+// never needs to load the open eyes, glasses, waving paw or typing loops.
+export function cast(variant) {
+  const sleeping = variant === 'idle'
+  const animated = variant !== 'static'
+  const poses = { idle: ['idle'], chat: activeStates, static: states }[variant]
   const shared = new Map()
   function layer(id, content) {
     shared.set(id, content)
     return use(id)
   }
-  const main = states.map((s, i) => at(i, 0, actor(s, layer, animated))).join('')
-  let rows = ''
-  if (animated) {
-    layer(
-      'blink',
-      `<g transform="translate(90 140)">${use('body')}<g transform="translate(0 5)">
-      ${use('head')}${use('muzzle')}${napEyes}${use('crown')}
-    </g>${use('paw-shape', -39)}${use('paw-shape', 36)}</g>`,
-    )
-    rows = states.map((s, i) => at(i, 1, between(s)) + use('blink', i * 180, 312)).join('')
-  }
+  const main = poses
+    .map((state, i) => {
+      const pose = actor(state, layer, animated)
+      if (!animated) return at(i, pose)
+      return sleeping ? pose : visibleIn(state, pose)
+    })
+    .join('')
   const layers = [...shared].map(([id, content]) => `<g id="${id}">${content}</g>`).join('')
-  return svg(
-    '0 0 900 ' + (animated ? 468 : 156),
-    '<defs>' + artDefs + layers + '</defs>' + main + rows,
-  )
+  const content = '<defs>' + (sleeping ? closedEyeDefs : artDefs) + layers + '</defs>' + main
+  if (!animated) return svg('0 0 900 156', content)
+  const style = sleeping ? '' : `<style>${poseStyles}</style>`
+  return svg('0 0 180 468', style + content + between(sleeping) + blinkFrame, 'xMinYMin meet')
 }

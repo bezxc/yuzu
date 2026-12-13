@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { files, themes, preview } from '../scripts/artifacts.mjs'
-import { states, actor, sheet, cast } from '../src/art/character/actor.mjs'
-import { use } from '../src/art/svg.mjs'
+import { states, actor, sheet, cast, single } from '../src/art/character/actor.mjs'
+import { onsen } from '../src/art/scenes/onsen.mjs'
 
 const theme = themes.get('space-capybara-yuzu.json')
 
@@ -12,19 +12,19 @@ test('Each pose has a sprite cell and selector', () => {
   for (const [index, name] of states.entries()) {
     assert.ok(sheet.includes('translate(' + index * 180 + ' 0)">' + actor(name)), name)
     assert.ok(files.has('assets/' + name + '.svg'))
-    const position = index * 25 + '%'
-    const rule =
-      index < 2
-        ? 'background:var(--capy-cast) ' + position + (index === 0 ? ' 0%' : ' var(--capy-row,0%)')
-        : 'background-position-x:' + position
-    assert.ok(theme.css.includes(rule), name)
+    if (index > 0) assert.ok(theme.css.includes('--capy-column:' + index), name)
     assert.ok(preview.includes('data-pose="' + name + '"'), name)
   }
   assert.ok(preview.includes(theme.css))
 })
 
 test('SVG layers reference existing IDs', () => {
-  for (const [path, svg] of [...files, ['cast.svg', cast(true)], ['static.svg', cast(false)]]) {
+  for (const [path, svg] of [
+    ...files,
+    ['cast.svg', cast('chat')],
+    ['sleep.svg', cast('idle')],
+    ['static.svg', cast('static')],
+  ]) {
     if (!path.endsWith('.svg')) continue
     const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
     assert.equal(new Set(ids).size, ids.length, path)
@@ -34,35 +34,115 @@ test('SVG layers reference existing IDs', () => {
   }
 })
 
-test('Normal and reduced motion use separate embedded SVGs', () => {
-  const [normal, reduced] = theme.css
-    .split('/* Space Capybara · onsen & Yuzu */')[1]
-    .split('@media (prefers-reduced-motion:reduce)')
-  for (const [css, animated] of [
-    [normal, true],
-    [reduced, false],
-  ]) {
-    const assets = [...css.matchAll(/--capy-(lake|cast):url\("data:image\/svg\+xml,([^"]+)"\)/g)]
-    assert.deepEqual(
-      assets.map((m) => m[1]),
-      ['lake', 'cast'],
-    )
-    for (const [, name, source] of assets) {
-      const svg = decodeURIComponent(source)
-      assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), name)
-      assert.equal(svg.includes('<animate'), animated, name)
-    }
+test('Auto embeds one landscape and separate live and still artwork', () => {
+  const assets = [...theme.css.matchAll(/--capy-([a-z-]+):url\("data:image\/svg\+xml,([^"]+)"\)/g)]
+  assert.deepEqual(
+    assets.map((m) => m[1]),
+    ['lake', 'effects', 'cast', 'bath', 'idle', 'still-effects', 'still-cast'],
+  )
+  for (const [, name, source] of assets) {
+    const svg = decodeURIComponent(source)
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), name)
+    const animated = name !== 'lake' && !name.startsWith('still-')
+    assert.equal(svg.includes('<animate'), animated, name)
   }
   assert.ok(theme.css.length <= 100_000)
   assert.doesNotMatch(theme.css, /@import|image-set\(|url\(\s*["']?(?:https?:|file:|\/\/)/i)
 })
 
+test('The effects layer preserves the standalone animation tracks and their timing', () => {
+  const tracks = (svg) => svg.match(/<animate[^>]+\/>/g)
+  for (const scene of ['winter', 'sakura']) {
+    const { landscape } = onsen(scene, true)
+    assert.doesNotMatch(landscape, /<animate/)
+    for (const weather of [false, true]) {
+      const layers = onsen(scene, weather)
+      assert.equal(layers.landscape, landscape)
+      assert.deepEqual(tracks(layers.effects), tracks(layers.complete))
+      for (const svg of Object.values(layers)) {
+        assert.match(svg, /viewBox="0 0 680 240"/)
+        const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
+        assert.equal(new Set(ids).size, ids.length)
+        for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([^")]+)/g))
+          assert.ok(ids.includes(id), scene + ' → #' + id)
+      }
+    }
+  }
+})
+
+test('The bath uses only its own animation and the chat strip omits it', () => {
+  const [, encoded] = theme.css.match(/--capy-bath:url\("data:image\/svg\+xml,([^"]+)"\)/)
+  const bath = decodeURIComponent(encoded).replaceAll("'", '"')
+  assert.equal(bath, single('bath', 'none').replace(/\s+/g, ' ').replace(/> </g, '><'))
+  assert.match(theme.css, /background-image:var\(--capy-bath\),var\(--capy-effects\)/)
+  assert.doesNotMatch(bath, /id="(?:glass|specs)"/)
+  assert.doesNotMatch(cast('chat'), /\b(?:bath|idle)\b/)
+  assert.match(cast('static'), /viewBox="0 0 900 156"/)
+})
+
+test('Question drawers keep their own surfaces and focus replaces the busy frame', () => {
+  const ui = theme.css.split('/* Yuzu artwork */')[0]
+  const rules = ui.split('\n').filter((line) => line.includes('[data-slot="composer-host"]'))
+  const surface = '[data-chat-composer-main-surface]'
+  const frames = rules.filter((rule) => !rule.includes(surface))
+  for (const rule of frames) {
+    assert.match(rule, /:not\(:has\([^)]*data-composer-banner-surface="attached"/)
+    assert.ok(rule.includes('[data-chat-composer-top-drawer]'))
+  }
+  assert.ok(rules.some((rule) => rule.includes(surface + ':focus-within::after')))
+  assert.match(frames.join('\n'), /:not\(:focus-within\)::after\{animation:yuzu-rim /)
+  assert.doesNotMatch(frames.join('\n'), /outline-offset|:focus-within\{outline:/)
+})
+
+test('Yuzu streaming indicators use local selectors and animate only opacity and transform', () => {
+  const ui = theme.css.split('/* Yuzu artwork */')[0]
+  assert.match(ui, /@media [^{]*prefers-reduced-motion:no-preference/)
+  assert.match(ui, /:is\(\[data-chat-column\],\[data-chat-canvas\]\):has/)
+  assert.match(ui, /yuzu-rim [\d.]+s/)
+  assert.match(ui, /yuzu-spark [\d.]+s/)
+  assert.doesNotMatch(ui, /:root:has|filter:|conic-gradient|@property/)
+  for (const [, body] of ui.matchAll(/@keyframes yuzu-(?:rim|spark)\{(.+?)\}\}/g)) {
+    const properties = [...body.matchAll(/([a-z-]+):/g)].map((m) => m[1])
+    assert.ok(properties.length > 0)
+    assert.ok(properties.every((prop) => ['opacity', 'transform'].includes(prop)))
+  }
+})
+
+test('All Yuzu presets have matching light and dark color roles', () => {
+  assert.deepEqual(
+    [...themes.values()].map((theme) => theme.name),
+    ['Yuzu · Sakura', 'Yuzu · Winter', 'Yuzu · Winter Beanie'],
+  )
+  for (const preset of themes.values()) {
+    assert.equal(preset.version, 1)
+    assert.equal(preset.appearance, 'dark')
+    assert.equal(preset.canvas, preset.colors.canvas)
+    assert.equal(preset.accent, preset.colors.accent)
+    assert.deepEqual(Object.keys(preset.colors).sort(), Object.keys(preset.variants.light).sort())
+    for (const colors of [preset.colors, preset.variants.light]) {
+      for (const value of Object.values(colors))
+        assert.match(value, /^#[0-9a-f]{6}([0-9a-f]{2})?$/i)
+      assert.ok(colors.terminalCursor && colors.sidebarRowSelected && colors.messageActionHover)
+    }
+    assert.doesNotMatch(preset.css, /https?:\/\/github\.com|Copyright/)
+  }
+})
+
 test('Pose transitions share a closed-eye frame', () => {
-  const sprite = cast(true)
-  assert.match(sprite, /viewBox="0 0 900 468"/)
-  for (const [index, name] of states.entries()) {
-    assert.ok(sprite.includes('translate(' + 180 * index + ' 156)">'), name)
-    assert.ok(sprite.includes(use('blink', 180 * index, 312)), name)
+  const idle = cast('idle')
+  const chat = cast('chat')
+  for (const sprite of [idle, chat]) {
+    assert.match(sprite, /viewBox="0 0 180 468" preserveAspectRatio="xMinYMin meet"/)
+    assert.equal(sprite.match(/translate\(90 452\)/g)?.length, 1)
+    assert.equal(sprite.match(/translate\(90 296\)/g)?.length, 1)
+  }
+  const blink = (sprite) => sprite.slice(sprite.indexOf('translate(90 452)'))
+  assert.equal(blink(chat), blink(idle))
+  assert.doesNotMatch(idle, /<style>|id="(?:specs|glass|eye|work|open|grin|tilt)"/)
+  assert.match(idle, /id="breath"/)
+  assert.match(idle, /rotate\(-4\)/)
+  assert.match(theme.css, /background-image:var\(--capy-active\)/)
+  for (const name of states) {
     if (name === 'bath') continue
     assert.ok(theme.css.includes('--capy-pose:yuzu-' + name), name)
     const keyframes = theme.css.split('@keyframes yuzu-' + name + '{')[1].split('\n}')[0]
@@ -71,15 +151,28 @@ test('Pose transitions share a closed-eye frame', () => {
   }
   assert.match(
     theme.css,
-    /@media \(prefers-reduced-motion:no-preference\)[\s\S]*transition:background-position-x 0s linear 140ms/,
+    /@media \(prefers-reduced-motion:no-preference\)[\s\S]*transition:background-size 0s linear 140ms,background-image 0s linear 140ms/,
   )
-  assert.match(cast(false), /viewBox="0 0 900 156"/)
-  assert.doesNotMatch(cast(false), /href="#blink"/)
+  assert.match(cast('static'), /viewBox="0 0 900 156"/)
+  assert.doesNotMatch(cast('static'), /<style>|id="half"/)
+})
+
+test('The onsen applies opacity once and preserves the still steam and ripples', () => {
+  const winter = files.get('assets/onsen-winter.svg')
+  assert.equal(winter.match(/stroke-opacity="\.83"/g).length, 2)
+  for (const scene of [winter, files.get('assets/onsen.svg')]) {
+    const steam = scene.match(/<use href="#mist" opacity="\.29">[\s\S]*?<\/use>/g)
+    assert.equal(steam.length, 4)
+    for (const plume of steam) assert.match(plume, /values="0;\.29;\.2436;0"/)
+    assert.match(scene, /<use href="#wave" opacity="\.55">[\s\S]*?values="0;\.385;0"/)
+  }
 })
 
 test('Animation values and key times stay in sync', () => {
   for (const svg of [
-    cast(true),
+    cast('chat'),
+    cast('idle'),
+    single('bath'),
     files.get('assets/onsen.svg'),
     files.get('assets/onsen-winter.svg'),
   ]) {
@@ -93,6 +186,34 @@ test('Animation values and key times stay in sync', () => {
       assert.ok(
         times.slice(1).every((time, i) => time > times[i]),
         tag,
+      )
+    }
+  }
+})
+
+test('Animated SVG selects one pose at every Studio size', () => {
+  const sprite = cast('chat')
+  const rules = [
+    ...sprite.matchAll(
+      /min-aspect-ratio:(\d+)\/100\) and \(max-aspect-ratio:(\d+)\/100\)\{\.(\w+)\{display:inline\}/g,
+    ),
+  ]
+  const [, start, step] = theme.css.match(
+    /background-size:calc\((\d+)% \+ var\(--capy-column\) \* (\d+)%\) 300%/,
+  )
+  assert.equal(rules.length, states.length - 2)
+  for (const [index, name] of states.entries()) {
+    if (name === 'bath' || name === 'idle') continue
+    assert.ok(sprite.includes(`<g class="${name}" display="none">`))
+    const width = Number(start) + index * Number(step)
+    // Include small chat sizes and Studio close-ups with whole-pixel rounding.
+    for (let size = 36; size <= 460; size++) {
+      const ratio = (100 * Math.round((size * width) / 100)) / Math.round((size * 3 * 156) / 180)
+      const selected = rules.filter(([, min, max]) => ratio >= +min && ratio <= +max)
+      assert.deepEqual(
+        selected.map((m) => m[3]),
+        [name],
+        name + ' at ' + size,
       )
     }
   }

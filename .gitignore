@@ -1,4 +1,5 @@
 .DS_Store
 node_modules/
 dist/preview.html
+dist/compositor.html
 *.log

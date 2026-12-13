@@ -5,18 +5,26 @@ const { compose, cssLimit } = createThemeEngine(catalog)
 
 // Measure the actual exports, including URL encoding and both motion preferences.
 export function breakdown(css) {
-  const base = catalog.base.css.length
-  const images = [...css.matchAll(/--capy-(?:lake|cast):(url\("[^"]+"\))/g)].map((m) => m[1].length)
-  if (images.length !== 2 && images.length !== 4)
+  const base =
+    catalog.shell.length + (css.includes('@keyframes yuzu-rim') ? catalog.signals.length : 0)
+  const images = [
+    ...css.matchAll(/--capy-(?:still-)?(?:lake|effects|cast|bath|idle):(url\("[^"]+"\))/g),
+  ].map((m) => m[1].length)
+  if (images.length !== 3 && images.length !== 7)
     throw new Error('Unexpected number of embedded images')
-  const [scene, actor, stillScene, stillActor] = images.length === 2 ? [0, 0, ...images] : images
-  const styles = css.length - base - scene - actor - stillScene - stillActor
+  const [landscape, ...rest] = images
+  const [effects, actor, bath, idle, stillEffects, stillActor] =
+    rest.length === 2 ? [0, 0, 0, 0, ...rest] : rest
+  const styles = css.length - base - images.reduce((sum, size) => sum + size, 0)
   return {
     base,
     styles,
-    scene,
+    landscape,
+    effects,
     actor,
-    stillScene,
+    bath,
+    idle,
+    stillEffects,
     stillActor,
     total: css.length,
     free: cssLimit - css.length,

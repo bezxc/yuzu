@@ -26,7 +26,7 @@ test('The small Studio frame gets the same art without the T3 window height cuto
   assert.match(theme.css, /min-height:440px/)
   assert.match(theme.css, /max-height:555px/)
   assert.doesNotMatch(embedded, /min-height:440px|max-height:555px/)
-  const images = (css) => css.match(/--capy-(?:lake|cast):url[^\n]+/g)
+  const images = (css) => css.match(/--capy-(?:still-)?(?:lake|effects|cast|bath|idle):url[^\n]+/g)
   assert.deepEqual(images(embedded), images(theme.css))
 })
 
@@ -47,7 +47,9 @@ test('Stored settings are validated before CSS generation', () => {
     const t = compose({ accent }).theme
     assert.equal(t.colors.accent, accent)
     assert.equal(t.colors.focus, accent)
-    assert.equal(t.colors.accentSurface, accent + '2a')
+    assert.equal(t.colors.accentSurface, accent + '24')
+    assert.equal(t.colors.terminalSelection, accent + '49')
+    assert.ok(t.css.includes('--yuzu-accent:' + accent))
     assert.deepEqual(t.variants, theme.variants)
   }
 })
@@ -70,8 +72,8 @@ test('All Studio exports fit the T3 Code CSS budget across sizes and accents', (
   assert.ok(largest.total <= cssLimit, JSON.stringify(largest))
   assert.equal(largest.free, cssLimit - largest.total)
   const off = breakdown(compose({ speed: 'off' }).theme.css)
-  assert.equal(off.scene + off.actor, 0)
-  assert.ok(off.stillActor > 0 && off.stillScene > 0)
+  assert.equal(off.effects + off.actor + off.bath + off.idle, 0)
+  assert.ok(off.stillActor > 0 && off.landscape > 0 && off.stillEffects > 0)
 })
 
 test('Each export includes only the selected scene, weather, accessory and motion', () => {
@@ -81,27 +83,101 @@ test('Each export includes only the selected scene, weather, accessory and motio
     const { css } = compose(config).theme
     assert.ok(css.includes('clamp(49px,7.3vh,70px) * 1.4'))
     const art = [
-      ...css.matchAll(/--capy-(?:lake|cast):url\("data:image\/svg\+xml,([^"]+)"\)/g),
+      ...css.matchAll(
+        /--capy-(?:still-)?(?:lake|effects|cast|bath|idle):url\("data:image\/svg\+xml,([^"]+)"\)/g,
+      ),
     ].map((m) => decodeURIComponent(m[1]).replaceAll("'", '"'))
-    assert.equal(art.length, speed === 'off' ? 2 : 4)
-    const [lake, actor] = art
+    assert.equal(art.length, speed === 'off' ? 3 : 7)
+    const [lake, effects, actor, bath, idle] = art
+    assert.doesNotMatch(lake, /<animate|#mist|#citrus|#snow/)
+    assert.doesNotMatch(effects, /#pine|#roof|#stone|#screen/)
     assert.equal(lake.includes('id="sakura"'), scene === 'sakura')
-    assert.equal(lake.includes('id="snow53"'), scene === 'winter' && weather)
-    assert.equal(lake.includes('#ffb4bc'), scene === 'sakura' && weather)
+    assert.equal(effects.includes('id="snow53"'), scene === 'winter' && weather)
+    assert.equal(effects.includes('#ffb4bc'), scene === 'sakura' && weather)
     const expected = scene === 'winter' && hat === 'orange' ? 'frosted' : hat
     assert.equal(actor.includes('id="orange"'), hat === 'orange')
     assert.doesNotMatch(art.at(-1), /id="breath"|id="tilt"|id="blink"|<g opacity="0"/)
     for (const [key, part] of Object.entries(catalog.accessories)) {
       const flat = (x) => still(x).replace(/\s+/g, '')
       assert.equal(flat(actor).includes(flat(part)), key === expected, expected + ' / ' + key)
+      if (bath) assert.equal(flat(bath).includes(flat(part)), key === expected, 'bath / ' + key)
+      if (idle) assert.equal(flat(idle).includes(flat(part)), key === expected, 'idle / ' + key)
     }
     for (const svg of art.slice(-2)) assert.doesNotMatch(svg, /<animate/)
     if (speed === 'off') assert.doesNotMatch(css, /@keyframes yuzu-/)
-    if (speed === 'slow') assert.ok(lake.includes('dur="6.93s"'))
+    if (speed === 'slow') {
+      assert.ok(effects.includes('dur="6.93s"'))
+      assert.ok(bath.includes('dur="19.8s"'))
+      assert.ok(idle.includes('dur="7.755s"'))
+    }
     for (const svg of art) {
       const ids = new Set([...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))
-      for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([^")]+)/g))
-        assert.ok(ids.has(id), id)
+      for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([^")]+)/g)) assert.ok(ids.has(id), id)
     }
+  }
+})
+
+test('Size and accent changes reuse the encoded artwork', () => {
+  let reads = 0
+  const engine = createThemeEngine({
+    ...catalog,
+    get actors() {
+      reads++
+      return catalog.actors
+    },
+  })
+  engine.compose()
+  const initial = reads
+  assert.ok(initial > 0)
+  engine.compose({ size: 125 })
+  engine.compose({ size: 125, accent: '#99dbc3' }).previewCss()
+  assert.equal(reads, initial)
+  engine.compose({ hat: 'beanie' })
+  assert.ok(reads > initial)
+})
+
+test('Reusing the last artwork preserves the exported theme after switching settings', () => {
+  const edited = { hat: 'beanie', scene: 'winter', speed: 'slow', weather: false }
+  const engine = createThemeEngine(catalog)
+  for (const change of [
+    {},
+    { size: 135 },
+    { accent: '#99dbc3' },
+    { weather: true },
+    { scene: 'sakura' },
+    { hat: 'frog' },
+    { speed: 'off' },
+    {},
+  ]) {
+    const config = { ...edited, ...change }
+    const expected = createThemeEngine(catalog).compose(config)
+    const actual = engine.compose(config)
+    assert.deepEqual(actual.theme, expected.theme)
+    assert.equal(actual.previewCss(), expected.previewCss())
+  }
+})
+
+test('Auto rests per pose and reuses the same still artwork as Off', () => {
+  const { css } = compose().theme
+  assert.equal(defaults.speed, 'auto')
+  const stillImages = (css) => css.match(/--capy-still-(?:effects|cast):url[^\n]+/g)
+  assert.deepEqual(stillImages(css), stillImages(compose({ speed: 'off' }).theme.css))
+  for (const pose of catalog.states.slice(1)) {
+    assert.ok(css.includes('--capy-rest:yuzu-rest-' + pose))
+    assert.ok(
+      css.includes('@keyframes yuzu-rest-' + pose + '{to{background:var(--capy-still-cast)'),
+    )
+  }
+  assert.match(
+    css,
+    /--capy-column 0s linear 140ms allow-discrete,--capy-active 0s linear 140ms allow-discrete/,
+  )
+  assert.match(css, /var\(--capy-rest\) 0s 12s forwards/)
+  assert.match(css, /yuzu-rest-bath 0s 12s forwards/)
+  assert.match(css, /yuzu-rest-lake 0s 12s forwards/)
+  assert.match(css, /--yuzu-pulses:3;--yuzu-sparks:6/)
+  for (const speed of ['normal', 'slow', 'off']) {
+    assert.equal(settings({ speed }).speed, speed)
+    assert.doesNotMatch(compose({ speed }).theme.css, /@keyframes yuzu-rest-|--yuzu-pulses:/)
   }
 })

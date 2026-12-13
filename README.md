@@ -28,7 +28,7 @@ Pick a preset below. **Winter Beanie** is the one in the banner.
 2. In T3 Code, open the appearance settings, import the JSON, and select the theme in **dark mode**.
 3. Start a new chat to visit the onsen, a Japanese hot spring.
 
-Each JSON includes the colors, styles, and artwork. Once imported, Yuzu works offline.
+Yuzu pairs an ink-blue canvas with warm text and a honey accent. A fine border around the composer pulses when the agent starts working, and a small star marks the end of the streaming reply. Each JSON includes the interface colors, styles, and artwork. Once imported, Yuzu works offline.
 
 ## Meet Yuzu
 
@@ -40,6 +40,8 @@ Yuzu moves from the hot spring to the edge of your message box. Leave it empty a
 
 Watch his whiskers twitch when he sniffs. His paws tap in turn as he works, and you can see the pads on his raised paw when he waves. A blink hides the switch between poses. If you prefer a quieter companion, Yuzu follows your system’s **Reduced Motion** setting and keeps all five poses.
 
+The presets use **Auto**. Each new pose plays at full speed for 12 seconds, then rests on a still frame until the pose changes. The hot spring settles too. During a long reply, the border and star stay visible after their initial pulses. Choose **Normal** in Studio for continuous motion, **Slow** for longer loops, or **Off** for still poses.
+
 ## Yuzu Studio
 
 [**Open Yuzu Studio in your browser**](https://bezxc.github.io/yuzu/) · [Offline version](dist/studio.html) · [View the source](src/studio/app.mjs)
@@ -50,7 +52,7 @@ Customize Yuzu in your browser, then click **Download theme** and import the JSO
 
 - **Set the scene.** Choose cherry blossoms or winter snow and toggle the falling petals or flakes.
 - **Dress Yuzu.** Try the mandarin, knit hat, frog hat, or folded bath towel. Click a pose and use the expand button for a closer look.
-- **Tune the theme.** Pick one of six accent colors, adjust Yuzu’s size above the message box, and slow down or turn off the animation.
+- **Tune the theme.** Pick one of six accent colors, adjust Yuzu’s size above the message box, and choose an animation mode. Click a resting pose to replay it in Studio.
 
 Click **Reset** to return to Sakura. Your browser remembers your choices when local storage is available.
 
@@ -73,6 +75,26 @@ Run `npm run budget` to see how much CSS each preset uses and which combination 
 
 For a faster edit cycle, run `npm run dev` and refresh the page after each rebuild.
 
+### Profiling
+
+Run `npm run perf` with Google Chrome installed. Set `CHROME_PATH` if Chrome is outside its default location. The benchmark opens a temporary headless profile and compares the Yuzu interface alone, Winter Beanie with motion off, and continuous Normal motion. Use `--rest` to measure the default Auto mode after the animations settle. Pass a trusted export as `npm run perf -- /path/to/previous-beanie.json` to compare two versions.
+
+| Command | Comparison |
+| --- | --- |
+| `npm run perf -- --rest --trace` | Static interface without artwork, continuous Normal, and Auto after 12 seconds. Checks that Auto starts moving and switches to still images while streaming updates continue. |
+| `npm run perf -- --interface` | Full theme and the same artwork on the plain mock chat. During streaming, `frozen` keeps the Yuzu interface and pauses the border and star animations. |
+| `npm run perf -- --layers --pose busy` | Full theme, hidden character, both effects static, static border only, static star only. |
+| `npm run perf -- --layers --pose bath` | Full theme, hidden character, character alone, hidden landscape, hidden effects. |
+| `npm run perf -- --layers --pose idle` | Sleeping Yuzu and the same chat with the character hidden. |
+
+The default run covers `idle`, `busy` and `bath`. Use `--pose` for one pose. During `busy`, the benchmark updates a child element in the response every 80 ms and checks that the expected animations run. Older results with a fixed text node omitted the streaming caret. Results describe a local preview. The full T3 Code conversation and model inference run outside this benchmark.
+
+- `--rounds 3 --seconds 5` sets the default sample count and duration. Each page warms up for 1.8 seconds. The Auto sample waits an extra 11 seconds to clear the rest delay. Variant order rotates each round. Compare medians and the spread of individual runs on the same machine.
+- CPU is the sum of CPU time deltas for Chrome processes present at both endpoints. 100% is one logical core. The GPU process column measures CPU time spent by that process. The renderer and GPU process times are also summed per run so browser and helper activity can be examined separately. Hardware GPU utilization requires separate tools. Each column has its own median.
+- Main thread is the fraction of time spent on page tasks. Style and layout figures are counts and milliseconds per second. JS heap and summed process RSS are end-of-sample snapshots. RSS on macOS and Linux can count shared memory more than once. The heap includes preview scripts and RSS includes the browser itself.
+- `--trace` adds a separate two-second trace after the first timed sample per variant and pose. It counts Chrome DrawFrame, DroppedFrame and Paint events and sums Paint event durations. These diagnostic events are separate from physical display refreshes.
+- `npm run --silent perf -- --interface --trace --json > profile.json` saves raw samples for analysis. Progress goes to stderr.
+
 ## Project structure
 
 | Directory | Responsibility |
@@ -80,7 +102,7 @@ For a faster edit cycle, run `npm run dev` and refresh the page after each rebui
 | [`src/art/character/`](src/art/character/) | The [model](src/art/character/model.mjs), [accessories](src/art/character/accessories.mjs), and [pose animation](src/art/character/actor.mjs) |
 | [`src/art/scenes/`](src/art/scenes/) | The [onsen](src/art/scenes/onsen.mjs) and its [winter layers](src/art/scenes/winter.mjs) |
 | [`src/art/`](src/art/) | Shared [SVG helpers](src/art/svg.mjs) and the [README cover](src/art/cover.mjs) |
-| [`src/theme/`](src/theme/) | The [theme engine](src/theme/engine.mjs), [options and presets](src/theme/options.mjs), [styles](src/theme/styles.mjs), [T3 Code selectors](src/theme/selectors.mjs), and [base theme](src/theme/base/) |
+| [`src/theme/`](src/theme/) | The [theme engine](src/theme/engine.mjs), [options and presets](src/theme/options.mjs), [styles](src/theme/styles.mjs), [T3 Code selectors](src/theme/selectors.mjs), [palette](src/theme/palette.mjs), and [interface](src/theme/interface.mjs) |
 | [`src/studio/`](src/studio/) | The editor, its controls, and styles for the embedded preview |
 | [`src/preview/`](src/preview/) | The mock chat shared by Studio and the standalone preview |
 | [`scripts/`](scripts/) | The [asset catalog](scripts/catalog.mjs), [HTML assembly](scripts/pages.mjs), [generated files](scripts/artifacts.mjs), and [build command](scripts/build.mjs) |
@@ -91,7 +113,15 @@ To add a preset, edit [`options.mjs`](src/theme/options.mjs). To change how Yuzu
 <details>
 <summary><strong>How the animation and preview work</strong></summary>
 
-The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The animated version adds a half-blink row and a closed-eye row shared by every pose. CSS changes columns 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
+The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The static theme and Studio thumbnails use the same layout.
+
+Sleeping Yuzu has his own SVG. It contains only his sleep movements and the blink frames. Typing, working and waving share a second strip. [SVG media queries](src/art/character/frames.mjs) select the pose using the width of the transparent margin. Both strips stack the main pose, a half-blink and the same closed-eye frame vertically. The image and its width switch together 140 ms into each 420 ms gesture, while Yuzu’s eyes are closed.
+
+The hot spring uses two layers on the welcome heading. The static landscape sits behind the animated effects and bathing Yuzu. Both scene images use a 680 × 240 viewBox. When editing the shore, trees or lantern, check the [clipping paths](src/art/scenes/onsen.mjs) that keep reflections in the water and clouds behind the ridge. The standalone artwork combines both layers in their original drawing order.
+
+The theme embeds the landscape once. Off, reduced motion and resting Auto share the same still effects and pose strip. Auto uses a delayed CSS animation for each pose to replace the live SVGs with these images. Switching poses changes the animation name and resets the delay. The timer follows pose changes, so typing more characters in the same pose keeps the original deadline.
+
+The streaming border and star animate opacity and scale. The indicators remain visible and still when motion is off. Studio reuses the most recent artwork when you change the accent or size. Dragging the size slider only updates the preview size until you release it.
 
 Studio uses the same theme generator as the build. Its smaller preview bypasses the window-height rules that hide the onsen in short T3 Code windows. The exported theme keeps those rules.
 
@@ -103,8 +133,6 @@ Edit the sources in [`src/`](src/), then run `npm run build` and `npm test`. Com
 
 The [publishing workflow](.github/workflows/pages.yml) builds and tests Studio on changes to the editor or build on `main`. It copies `dist/studio.html` to `index.html` on the `gh-pages` branch. GitHub Pages serves the root of that branch. To rebuild the site manually, run **Publish Yuzu Studio** from the Actions tab.
 
-## Credits and license
-
-Yuzu builds on [Space Black by mako](https://github.com/mako-code/t3code-themes). Each exported theme includes the [original MIT notice](src/theme/base/LICENSE-Base.txt).
+## License
 
 Released under the [MIT License](LICENSE).

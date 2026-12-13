@@ -1,6 +1,7 @@
 import { states, single, sheet } from '../src/art/character/actor.mjs'
 import { parts, paint } from '../src/art/character/model.mjs'
 import { svg } from '../src/art/svg.mjs'
+import { onsen } from '../src/art/scenes/onsen.mjs'
 import { cover } from '../src/art/cover.mjs'
 import { createThemeEngine, cssLimit } from '../src/theme/engine.mjs'
 import { presets } from '../src/theme/options.mjs'
@@ -10,17 +11,17 @@ import { previewPage, studioPage } from './pages.mjs'
 const engine = createThemeEngine(catalog)
 export const files = new Map()
 export const themes = new Map()
-for (const { file, config, name } of presets) {
+for (const { file, config } of presets) {
   const { theme } = engine.compose(config)
-  if (name) theme.name = name
   if (theme.css.length > cssLimit) throw new Error(file + ' exceeds the T3 Code CSS limit')
   themes.set(file, theme)
   files.set('dist/' + file, JSON.stringify(theme, null, 2))
 }
 
-files.set('assets/cover.svg', cover(catalog))
-files.set('assets/onsen.svg', catalog.scenes.sakura.weather)
-files.set('assets/onsen-winter.svg', catalog.scenes.winter.weather)
+const winterScene = onsen('winter', true).complete
+files.set('assets/cover.svg', cover(catalog.accessories, winterScene))
+files.set('assets/onsen.svg', onsen('sakura', true).complete)
+files.set('assets/onsen-winter.svg', winterScene)
 files.set('assets/strip.svg', sheet)
 for (const pose of states) files.set('assets/' + pose + '.svg', single(pose))
 

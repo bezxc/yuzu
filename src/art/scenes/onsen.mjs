@@ -1,9 +1,10 @@
-import { snowfall, frost, winterBank, chimney } from './winter.mjs'
+import { snowfall, frost, winterBank, chimney, smoke, snowCap } from './winter.mjs'
 import { gradient, motion, pulse, svg, use } from '../svg.mjs'
 
 // The waterline under the front paws is at (340, 183) in this viewBox.
 const path = (d, fill) => `<path fill="#${fill}" d="${d}"/>`
 const drift = (values, time, offset) => motion('translate', values, time, offset)
+const halo = gradient('halo', ['ffc165.85', 'ff91300'], true)
 const palette = (winter) =>
   [
     gradient(
@@ -15,20 +16,22 @@ const palette = (winter) =>
       winter ? ['265377', '48a8b8', '335789', '142445'] : ['20516c', '388990', '194360', '152038'],
     ),
     gradient('gold', ['fff3af', 'ffaa52', 'e76a40']),
-    gradient('halo', ['ffc165.85', 'ff91300'], true),
+    halo,
     gradient('lunar', ['ffdc9b.65', 'ffb9800'], true),
     gradient('rock', ['52587a', '222944', '121829']),
   ].join('')
 
-// Give the vignette a broad centre so the small details keep their contrast.
+// The gradient is white throughout. Use its alpha directly so each frame
+// can skip luminance conversion while keeping the same soft edge.
 const vignette = `<radialGradient id="fade">
   <stop offset=".49" stop-color="white"/><stop offset=".73" stop-color="white" stop-opacity=".86"/><stop offset=".90" stop-color="white" stop-opacity=".26"/>
   <stop offset="1" stop-color="white" stop-opacity="0"/>
 </radialGradient>
-<mask id="v"><ellipse cx="340" cy="122" rx="340" ry="118" fill="url(#fade)"/></mask>`
-const skyDefs = (snow) => `<circle id="glow" r="52" fill="url(#halo)"/>
-<path id="star" d="M0-6Q1 0 5 0Q0 1 0 6Q-1 0-5 0Q0-1 0-6" fill="#ffebbc"/>
-<g id="pine"><path d="M0 0l-15 2 9-14-6 2 8-14-5 2 9-24 9 24-5-2 8 14-6-2 9 14Z"/>${snow?.pine ?? ''}</g>`
+<mask id="v" mask-type="alpha"><ellipse cx="340" cy="122" rx="340" ry="118" fill="url(#fade)"/></mask>`
+const glow = `<circle id="glow" r="52" fill="url(#halo)"/>`
+const star = `<path id="star" d="M0-6Q1 0 5 0Q0 1 0 6Q-1 0-5 0Q0-1 0-6" fill="#ffebbc"/>`
+const pine = (snow) =>
+  `<g id="pine"><path d="M0 0l-15 2 9-14-6 2 8-14-5 2 9-24 9 24-5-2 8 14-6-2 9 14Z"/>${snow?.pine ?? ''}</g>`
 
 const stars = Array.from(
   { length: 50 },
@@ -39,10 +42,11 @@ const night = `<path fill="url(#dusk)" d="M0 0H680V154H0Z"/>
 <circle cx="185" cy="67" r="24" fill="#fff1c8"/>
 <path fill="#ffd7a6" d="M168 51q-10 38 38 27a24 24 0 0 1-38-27"/></g>
 <path d="${stars}" stroke="#e0e9ff" stroke-width="1.7" opacity=".8"/>
-<g>${pulse('.4;1;.4', 4.2)}${use('star', 133, 85)}${use('star', 268, 51, 0.9)}${use('star', 401, 64, 1.2)}</g>
+`
+const skyMotion = `<g>${pulse('.4;1;.4', 4.2)}${use('star', 133, 85)}${use('star', 268, 51, 0.9)}${use('star', 401, 64, 1.2)}</g>
 <g opacity="0">${motion('translate', '0 0;0 0;-85 38', 13, 3, '0;.93;1')}${pulse('0;0;1;0', 13, 3, '0;.93;.96;1')}
 <path d="M455 18l-46 22 3-4" fill="#ffead2"/></g>
-<g fill="#ffd8cd" opacity=".48">${drift('-5 0;12 0;-5 0', 31)}
+<g fill="#ffd8cd" fill-opacity=".48">${drift('-5 0;12 0;-5 0', 31)}
 <path d="M88 73q12-6 28-4 9-5 18 2l31 2zM177 60l17-2q8-10 21-1l21 3zM368 85q17-7 32-6 19-9 29 1l24 5z"/></g>`
 
 const mountains = `${path('M0 140l80-39 24 9 38-16 60 17 42-7 48 13 52-17 28 8 60-27 56 23 62-24 130 44v30H0', '685d89')}
@@ -134,16 +138,16 @@ const pondDefs = (snow) => `<g id="grass">
   ${path('M-23-4Q-16-18-1-17Q10-18 17-11L7-13Q-10-15-23-4', '777991')}
 ${snow?.stone ?? ''}
 </g>
-<g id="citrus">
+`
+const floatDefs = `<g id="citrus">
   <ellipse rx="14" ry="3" cy="3" fill="#bbfaff" opacity=".6"/>
   <ellipse rx="9" ry="5.5" fill="#ff9429"/>
   ${path('M-7 0Q-5-7 3-4L-4-1', 'ffdc75')}${path('M0-4Q3-13 12-10Q9-3 0-4', 'a5d664')}
 </g>
 <path id="mist" fill="#c6f5ff" d="M0 0C18-23-16-24 5-49C-7-27 27-25 0 0"/>
 <path id="glint" fill="none" stroke="#ffd28a" stroke-width="2.6" d="M-15 0h32M-7 5H8M-10 11H2M6 11h6M-3 18h10M-5 24h6"/>
-<g id="wave" fill="none" stroke="#a8f4ec" stroke-width="1.7">
-  <path d="M-59-6C-107 8-30 13 0 11M-25-10L-46-8M-40 13C35 22 107 3 65-4"/>
-</g>`
+`
+const wave = `<path id="wave" fill="none" stroke="#a8f4ec" stroke-width="1.7" d="M-59-6C-107 8-30 13 0 11M-25-10L-46-8M-40 13C35 22 107 3 65-4"/>`
 
 const banks = [
   [97, 162, 1.8],
@@ -168,11 +172,13 @@ const banks = [
   [498, 213, '1.75 1.09'],
   [556, 193, 1.7],
 ]
-const water = (winter) => `<path d="M0 145Q341 139 680 145V240H0Z" fill="url(#pool)"/>
+const water = `<path d="M0 145Q341 139 680 145V240H0Z" fill="url(#pool)"/>
 <path d="M95 155H600M170 166H220M249 154h21M387 154h28M423 161h70M163 187h40M208 199h58M282 210h19M314 211h45M371 206h21M462 183h34M382 202h75" stroke="#86d8e6" stroke-width="2" opacity=".42"/>
-<g opacity=".66">${pulse('.47;.8;.47', 4)}${drift('-3 0;3 1;-3 0', 5)}
+`
+const reflections = `<g opacity=".66">${pulse('.47;.8;.47', 4)}${drift('-3 0;3 1;-3 0', 5)}
 ${use('glint', 480, 153, 1.1)}${use('glint', 517, 154, 0.5)}${use('glint', 439, 157, 0.68)}${use('glint', 198, 157, 1.2)}</g>
-${use('grass', 95, 140, 1.7)}${use('grass', 567, 138, 1.45)}
+`
+const shore = (winter) => `${use('grass', 95, 140, 1.7)}${use('grass', 567, 138, 1.45)}
 ${banks.map((p) => use('stone', ...p)).join('')}
 ${use('grass', 153, 198, 1.25)}${use('grass', 190, 204, 0.59)}${use('grass', 531, 178)}${use('grass', 508, 204, 1.28)}
 ${winter ? '' : `${use('sakura', 519, 200, 0.55)}${use('sakura', 170, 203, 0.49)}`}`
@@ -183,8 +189,8 @@ const toro = `<g transform="translate(203 141)">
   <path stroke="#26223a" stroke-width="3" d="M-11-31v20M11-31v20M-15-12H15M0-31v20"/>
   ${path('M-21-29L-3-40Q-8-45 0-49Q8-45 3-40L21-29Z', '282844')}
   ${path('M-21-29L-3-40H4L18-31 0-36', '787b96')}
-  <g>${pulse('.77;1;.86;.96;.77', 4.5)}${use('glow', 0, -22, 0.8)}</g>
 </g>`
+const lantern = `<g>${pulse('.77;1;.86;.96;.77', 4.5)}${use('glow', 203, 119, 0.8)}</g>`
 const bamboo = `<g stroke-linecap="round">
   <path d="M128 157V112M110 116L164 132" stroke="#182338" stroke-width="17"/>
   <path d="M128 157V112M110 116L164 132" stroke="#809356" stroke-width="13"/>
@@ -193,6 +199,8 @@ const bamboo = `<g stroke-linecap="round">
   ${use('stone', 123, 163, '.89 .5')}
   <path d="M121 138l14 3M121 142l14 3" stroke="#483931" stroke-width="3"/>
   <ellipse cx="164" cy="132" rx="4" ry="7" fill="#35422a"/>
+</g>`
+const stream = `<g>
   <path d="M164 131Q178 136 176 172" fill="none" stroke="#8acacd" stroke-width="5"/>
   <path d="M164 130Q180 134 177 173" fill="none" stroke="#ddffff" stroke-width="2" stroke-dasharray="14 7">
     <animate attributeName="stroke-dashoffset" from="0" to="-21" dur=".55s" repeatCount="indefinite"/>
@@ -208,31 +216,70 @@ const duck = `<g transform="translate(5 -4)"><g>${drift('0 0;1 -2;0 0', 3.3)}
   ${path('M422 174L413 176Q414 180 423 179', 'ff803d')}
   <circle cx="426" cy="173" r="1.65" fill="#412c3e"/>
 </g></g>`
+// Bake the outer opacity into the keyframes. The base value still paints
+// the same steam and ripple when Studio removes the animations.
 function steam(x, y, size, time, delay) {
-  return `<g transform="translate(${x} ${y}) scale(${size})" opacity=".29"><g>
-    ${drift('0 5;-4 -5;5 -19', time, delay)}${pulse('0;1;.84;0', time, delay)}${use('mist', 0, 0)}
-  </g></g>`
+  return `<g transform="translate(${x} ${y}) scale(${size})"><use href="#mist" opacity=".29">
+    ${drift('0 5;-4 -5;5 -19', time, delay)}${pulse('0;.29;.2436;0', time, delay)}
+  </use></g>`
 }
-const spring = `
+const waterline = `
 <ellipse cx="340" cy="181" rx="84" ry="13" fill="#21365e" opacity=".66"/>
 ${use('wave', 340, 182)}
-<g transform="translate(340 182)" opacity=".55"><g>
-  ${motion('scale', '1;1.42', 4.6)}${pulse('0;.7;0', 4.6)}${use('wave', 0, 0)}
-</g></g>
+`
+const spring = `<g transform="translate(340 182)"><use href="#wave" opacity=".55">
+  ${motion('scale', '1;1.42', 4.6)}${pulse('0;.385;0', 4.6)}
+</use></g>
 ${steam(246, 164, 1, 5, 1.7)}${steam(226, 168, 0.65, 4, 0)}${steam(421, 162, 1.2, 5.6, 3)}${steam(462, 175, 0.75, 4.8, 1)}
 <g>${drift('0 0;3 -2;0 0', 5.5)}${use('citrus', 237, 185)}${use('citrus', 458, 193, 0.8)}</g>
 ${duck}`
 const petals = petal(467, 56, 8, 2) + petal(545, 78, 10, 7) + petal(439, 63, 7, 5)
+const frame = (defs, content) =>
+  svg('0 0 680 240', `<defs>${defs}${vignette}</defs><g mask="url(#v)">${content}</g>`)
+
+// Only the silhouettes crossing a moving element need clipping. These follow
+// the pine and ridgeline, the lower edges of the bank stones and the spout.
+const skyWindow =
+  'M0 0H680V74H438.2V78.7L445.4 82.3H451V88.8L432 81 410 90.9H107.5L97 63 86.5 91H0Z'
+const poolWindow =
+  'M176 159Q186.25 158 186.25 154.3H449L461 149Q463.4 152.6 474.8 152Q483 151.7 488 150.6V152Q490 155 496 156.2L504 157Q496 161 493 170L498 178V200H176Z'
+const lightWindow = 'M150 70H250V165H150V140H164A8.5 8.5 0 0 0 164 123.5L150 119Z'
+const windowed = (id, outline, content) =>
+  `<clipPath id="${id}"><path clip-rule="evenodd" d="${outline}"/></clipPath><g clip-path="url(#${id})">${content}</g>`
+
+// Standalone artwork and the two theme images share the same drawing commands.
 export function onsen(scene, weather) {
   const winter = scene === 'winter'
   const snow = winter ? frost : null
-  return svg(
-    '0 0 680 240',
-    `<defs>
-    ${palette(winter)}${vignette}${skyDefs(snow)}${houseDefs(snow)}${winter ? '' : blossomDefs}${pondDefs(snow)}
-  </defs>
-  <g mask="url(#v)">${night}${mountains}${winter ? chimney : ''}${ryokan}${winter ? '' : branch}
-  ${water(winter)}${toro}${bamboo}${winter ? winterBank : ''}${spring}
-  ${weather ? (winter ? snowfall : petals) : ''}</g>`,
-  )
+  const scenery = pine(snow) + houseDefs(snow) + (winter ? '' : blossomDefs) + pondDefs(snow)
+  const background = palette(winter) + glow + scenery
+  const moving = star + floatDefs
+  const chimneyStack = winter ? chimney : ''
+  const vapor = winter ? smoke : ''
+  const inn = ryokan + (winter ? '' : branch)
+  const distance = mountains + chimneyStack + inn
+  const bank = shore(winter) + toro
+  const snowbank = winter ? winterBank : ''
+  const falling = weather ? (winter ? snowfall : petals) : ''
+  const sky = windowed('skyline', skyWindow, skyMotion)
+  const glints = windowed('pool-edge', poolWindow, reflections)
+  const light = windowed('light', lightWindow + (winter ? snowCap : ''), lantern)
+  return {
+    landscape: frame(
+      background + wave,
+      night + distance + water + bank + bamboo + snowbank + waterline,
+    ),
+    effects: frame(
+      halo + glow + moving + wave,
+      sky + vapor + glints + light + stream + spring + falling,
+    ),
+    complete: frame(
+      background + moving + wave,
+      [
+        night + skyMotion + mountains + chimneyStack + vapor + inn,
+        water + reflections + bank + lantern + bamboo + stream + snowbank,
+        waterline + spring + falling,
+      ].join(''),
+    ),
+  }
 }

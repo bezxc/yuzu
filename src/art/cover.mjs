@@ -3,11 +3,12 @@ import { svg } from './svg.mjs'
 import { artDefs } from './character/model.mjs'
 
 // Compose the README cover from the same layers as the Winter Beanie preset.
-export function cover(catalog) {
-  const { accessories, scenes } = catalog
+export function cover(accessories, winterScene) {
   const defs = artDefs.replace(accessories.orange, () => accessories.beanie)
-  const scene = scenes.winter.weather.replace(/^<svg[^>]*>|<\/svg>$/g, '')
-  return svg('0 0 1000 286', `<title>Yuzu, a capybara for T3 Code</title>
+  const scene = winterScene.replace(/^<svg[^>]*>|<\/svg>$/g, '')
+  return svg(
+    '0 0 1000 286',
+    `<title>Yuzu, a capybara for T3 Code</title>
   <defs>
     <linearGradient id="sky" x2="1" y2=".5">
       <stop stop-color="#181926"/><stop offset=".58" stop-color="#101626"/><stop offset="1" stop-color="#101115"/>
@@ -26,5 +27,6 @@ export function cover(catalog) {
     <path d="M291 94q4-32 40-30-4 31-40 30Z" fill="#9bcf77" stroke="none"/>
     <path d="M289 96q12-14 27-21" stroke="#d8ee9a" stroke-width="3"/>
   </g>
-  <text x="198" y="214" text-anchor="middle" fill="#c6cae1" font-family="system-ui,sans-serif" font-size="21" font-weight="500">A capybara for T3 Code</text>`)
+  <text x="198" y="214" text-anchor="middle" fill="#c6cae1" font-family="system-ui,sans-serif" font-size="21" font-weight="500">A capybara for T3 Code</text>`,
+  )
 }

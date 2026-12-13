@@ -1,5 +1,5 @@
 export function mountStudio(engine, catalog, { icons, mockup }) {
-  const { defaults, settings, compose, still, sprite, accessoryName, cssLimit } = engine
+  const { defaults, settings, compose, still, sprite, accessoryName, cssLimit, chatSize } = engine
   const { options: choices, states } = catalog
   const $ = (selector) => document.querySelector(selector)
   const frame = $('iframe')
@@ -9,6 +9,7 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
     config = settings(JSON.parse(localStorage.getItem(storageKey)))
   } catch {}
   let pose = 'bath'
+  let stripKey
   let activeTheme
   let noticeTimer
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -41,8 +42,16 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
       $('#' + group).append(button)
     }
   }
+  function replay() {
+    // Let Studio replay a settled pose without reloading the iframe.
+    for (const animation of frame.contentDocument.getAnimations()) {
+      if (animation.animationName?.startsWith('yuzu-') && animation.playState === 'finished')
+        animation.play()
+    }
+  }
   function show(next) {
     frame.contentWindow.show(next)
+    if (config.speed === 'auto') replay()
   }
   function setPose(next) {
     pose = next
@@ -53,40 +62,46 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
         ? 'Close-up'
         : 'Chat preview'
   }
-  function refreshFrame(css) {
-    const doc = frame.contentDocument
-    doc.querySelector('#theme').textContent = css
-    doc.documentElement.style.setProperty('--studio-accent', config.accent)
+  function save(theme) {
+    activeTheme = theme
+    const length = activeTheme.css.length
+    $('#budget').textContent =
+      length.toLocaleString('en-US') + ' / ' + cssLimit.toLocaleString('en-US')
+    $('meter').value = length
+    $('#export').disabled = length > cssLimit
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(config))
+    } catch {}
   }
+
   function update() {
     const { theme, previewCss } = compose(config)
-    activeTheme = theme
+    save(theme)
     for (const key of ['scene', 'speed', 'hat', 'accent']) choose(key, config[key])
+    $('#rest').hidden = config.speed !== 'auto'
     $('#sceneName').textContent = choices.scene[config.scene]
     $('#weatherLabel').textContent = config.scene === 'winter' ? 'Snowfall' : 'Falling petals'
     $('#weather').checked = config.weather
     $('#hex').textContent = config.accent.toUpperCase()
     $('#size').value = config.size
     $('#value').textContent = config.size + '%'
-    const length = activeTheme.css.length
-    $('#budget').textContent = length.toLocaleString('en-US') + ' / ' + cssLimit.toLocaleString('en-US')
-    $('meter').value = length
-    $('#export').disabled = length > cssLimit
+    const nextStrip = accessoryName(config.hat, config.scene)
+    if (nextStrip !== stripKey) {
+      stripKey = nextStrip
+      $('#poses').style.setProperty('--strip', 'url("' + image(sprite(config, 'static')) + '")')
+    }
     $('#hat img').src = icons[accessoryName('orange', config.scene)]
-    const strip = sprite(config, true)
-    $('#poses').style.setProperty('--strip', 'url("' + image(strip) + '")')
-    refreshFrame(previewCss())
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(config))
-    } catch {}
+    const doc = frame.contentDocument
+    doc.documentElement.style.removeProperty('--capy-size')
+    doc.querySelector('#theme').textContent = previewCss()
+    if (config.speed === 'auto') replay()
   }
 
   $('#logo').src = icons.logo
-  options(
-    'scene',
-    choices.scene,
-    (key, name) => `<img alt="" src="${image(catalog.scenes[key].clear)}">${check}${name}`,
-  )
+  options('scene', choices.scene, (key, name) => {
+    const { clear, landscape } = catalog.scenes[key]
+    return `<img alt="" src="${image(clear)}" style='background-image:url("${image(landscape)}")'>${check}${name}`
+  })
   options('hat', choices.hat, (key, name) => `<img alt="" src="${icons[key]}">${name}`)
   options('speed', choices.speed, (_, text) => text)
   options('accent', choices.accent, () => check)
@@ -105,8 +120,10 @@ export function mountStudio(engine, catalog, { icons, mockup }) {
     config.size = e.target.valueAsNumber
     if ($('#zoom').ariaPressed === 'true') $('#zoom').click()
     if (pose === 'bath') show('idle')
-    update()
+    $('#value').textContent = config.size + '%'
+    frame.contentDocument.documentElement.style.setProperty('--capy-size', chatSize(config.size))
   }
+  $('#size').onchange = () => save(compose(config).theme)
   $('#restore').onclick = () => {
     config = { ...defaults }
     if ($('#zoom').ariaPressed === 'true') $('#zoom').click()

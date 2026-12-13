@@ -2,7 +2,7 @@
 export const options = {
   scene: { sakura: 'Sakura', winter: 'Winter onsen' },
   hat: { orange: 'Mandarin', beanie: 'Beanie', frog: 'Frog hat', towel: 'Towel' },
-  speed: { off: 'Off', slow: 'Slow', normal: 'Normal' },
+  speed: { off: 'Off', slow: 'Slow', auto: 'Auto', normal: 'Normal' },
   accent: {
     '#acbaff': 'Lavender',
     '#f8ae91': 'Peach',
@@ -19,6 +19,5 @@ export const presets = [
   {
     file: 'space-capybara-yuzu-beanie.json',
     config: { scene: 'winter', hat: 'beanie' },
-    name: 'Space Capybara · Yuzu Winter · Beanie',
   },
 ]
