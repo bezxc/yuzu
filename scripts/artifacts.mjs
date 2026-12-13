@@ -10,9 +10,8 @@ import { previewPage, studioPage } from './pages.mjs'
 const engine = createThemeEngine(catalog)
 export const files = new Map()
 export const themes = new Map()
-for (const { file, config, name } of presets) {
+for (const { file, config } of presets) {
   const { theme } = engine.compose(config)
-  if (name) theme.name = name
   if (theme.css.length > cssLimit) throw new Error(file + ' exceeds the T3 Code CSS limit')
   themes.set(file, theme)
   files.set('dist/' + file, JSON.stringify(theme, null, 2))

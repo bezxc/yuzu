@@ -30,7 +30,7 @@ test('SVG layers reference existing IDs', () => {
 
 test('Normal and reduced motion use separate embedded SVGs', () => {
   const [normal, reduced] = theme.css
-    .split('/* Space Capybara · onsen & Yuzu */')[1]
+    .split('/* Yuzu artwork */')[1]
     .split('@media (prefers-reduced-motion:reduce)')
   for (const [css, animated] of [
     [normal, true],
@@ -62,13 +62,38 @@ test('The bath uses only its own animation and the chat strip omits it', () => {
   assert.match(cast(false), /viewBox="0 0 900 156"/)
 })
 
-test('The rotating rim keeps the original gradient and a fallback for older engines', () => {
-  assert.match(theme.css, /background-image:conic-gradient\(from var\(--ts-turn/)
-  assert.match(theme.css, /mask-composite:exclude!important/)
-  const [, rule] = theme.css.match(/@supports \(background-clip:border-area\)\{([^}]+)/)
-  assert.match(rule, /mask:none!important/)
-  assert.match(rule, /border:1px solid transparent!important/)
-  assert.match(rule, /background-clip:border-area!important/)
+test('Yuzu streaming indicators use local selectors and animate only opacity and transform', () => {
+  const ui = theme.css.split('/* Yuzu artwork */')[0]
+  assert.match(ui, /@media [^{]*prefers-reduced-motion:no-preference/)
+  assert.match(ui, /:is\(\[data-chat-column\],\[data-chat-canvas\]\):has/)
+  assert.match(ui, /yuzu-rim [\d.]+s/)
+  assert.match(ui, /yuzu-spark [\d.]+s/)
+  assert.doesNotMatch(ui, /:root:has|filter:|conic-gradient|@property/)
+  for (const [, body] of ui.matchAll(/@keyframes yuzu-(?:rim|spark)\{(.+?)\}\}/g)) {
+    const properties = [...body.matchAll(/([a-z-]+):/g)].map((m) => m[1])
+    assert.ok(properties.length > 0)
+    assert.ok(properties.every((prop) => ['opacity', 'transform'].includes(prop)))
+  }
+})
+
+test('All Yuzu presets have matching light and dark color roles', () => {
+  assert.deepEqual(
+    [...themes.values()].map((theme) => theme.name),
+    ['Yuzu · Sakura', 'Yuzu · Winter', 'Yuzu · Winter Beanie'],
+  )
+  for (const preset of themes.values()) {
+    assert.equal(preset.version, 1)
+    assert.equal(preset.appearance, 'dark')
+    assert.equal(preset.canvas, preset.colors.canvas)
+    assert.equal(preset.accent, preset.colors.accent)
+    assert.deepEqual(Object.keys(preset.colors).sort(), Object.keys(preset.variants.light).sort())
+    for (const colors of [preset.colors, preset.variants.light]) {
+      for (const value of Object.values(colors))
+        assert.match(value, /^#[0-9a-f]{6}([0-9a-f]{2})?$/i)
+      assert.ok(colors.terminalCursor && colors.sidebarRowSelected && colors.messageActionHover)
+    }
+    assert.doesNotMatch(preset.css, /https?:\/\/github\.com|Copyright/)
+  }
 })
 
 test('Pose transitions share a closed-eye frame', () => {

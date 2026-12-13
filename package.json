@@ -1,7 +1,7 @@
 {
   "name": "space-capybara-yuzu",
   "private": true,
-  "description": "Space Capybara · Yuzu — animated dark theme for T3 Code",
+  "description": "Yuzu — animated dark theme for T3 Code",
   "engines": {
     "node": ">=20"
   },

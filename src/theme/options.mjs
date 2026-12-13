@@ -19,6 +19,5 @@ export const presets = [
   {
     file: 'space-capybara-yuzu-beanie.json',
     config: { scene: 'winter', hat: 'beanie' },
-    name: 'Space Capybara · Yuzu Winter · Beanie',
   },
 ]

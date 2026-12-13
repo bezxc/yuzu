@@ -47,7 +47,9 @@ test('Stored settings are validated before CSS generation', () => {
     const t = compose({ accent }).theme
     assert.equal(t.colors.accent, accent)
     assert.equal(t.colors.focus, accent)
-    assert.equal(t.colors.accentSurface, accent + '2a')
+    assert.equal(t.colors.accentSurface, accent + '24')
+    assert.equal(t.colors.terminalSelection, accent + '49')
+    assert.ok(t.css.includes('--yuzu-accent:' + accent))
     assert.deepEqual(t.variants, theme.variants)
   }
 })
@@ -106,5 +108,45 @@ test('Each export includes only the selected scene, weather, accessory and motio
       const ids = new Set([...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))
       for (const [, id] of svg.matchAll(/(?:href="#|url\(#)([^")]+)/g)) assert.ok(ids.has(id), id)
     }
+  }
+})
+
+test('Size and accent changes reuse the encoded artwork', () => {
+  let reads = 0
+  const engine = createThemeEngine({
+    ...catalog,
+    get actors() {
+      reads++
+      return catalog.actors
+    },
+  })
+  engine.compose()
+  const initial = reads
+  assert.ok(initial > 0)
+  engine.compose({ size: 125 })
+  engine.compose({ size: 125, accent: '#99dbc3' }).previewCss()
+  assert.equal(reads, initial)
+  engine.compose({ hat: 'beanie' })
+  assert.ok(reads > initial)
+})
+
+test('Reusing the last artwork preserves the exported theme after switching settings', () => {
+  const edited = { hat: 'beanie', scene: 'winter', speed: 'slow', weather: false }
+  const engine = createThemeEngine(catalog)
+  for (const change of [
+    {},
+    { size: 135 },
+    { accent: '#99dbc3' },
+    { weather: true },
+    { scene: 'sakura' },
+    { hat: 'frog' },
+    { speed: 'off' },
+    {},
+  ]) {
+    const config = { ...edited, ...change }
+    const expected = createThemeEngine(catalog).compose(config)
+    const actual = engine.compose(config)
+    assert.deepEqual(actual.theme, expected.theme)
+    assert.equal(actual.previewCss(), expected.previewCss())
   }
 })

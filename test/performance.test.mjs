@@ -56,15 +56,15 @@ test('Median handles even and odd sample sizes and missing memory readings', () 
   assert.equal(median([null, null]), null)
 })
 
-test('The Space Black comparison preserves Yuzu artwork and varies the base CSS', () => {
-  const { full, frozen, yuzuOnly } = scenarios('busy', { spaceBlack: true })
+test('The interface comparison leaves scene and character artwork unchanged', () => {
+  const { full, frozen, artOnly } = scenarios('busy', { compareInterface: true })
   const art = (css) => css.match(/--capy-(?:lake|bath|cast):url[^\n]+/g)
-  assert.ok(full.css.startsWith(catalog.base.css))
+  assert.ok(full.css.startsWith(catalog.shell))
   assert.ok(frozen.css.startsWith(full.css))
-  assert.doesNotMatch(yuzuOnly.css, /ts-rim|ts-caret|--sx-|border-area/)
+  assert.doesNotMatch(artOnly.css, /yuzu-rim|yuzu-spark|--yuzu-accent/)
   assert.equal(art(full.css).length, 5)
-  assert.deepEqual(art(yuzuOnly.css), art(full.css))
-  assert.equal(scenarios('idle', { spaceBlack: true }).frozen, undefined)
+  assert.deepEqual(art(artOnly.css), art(full.css))
+  assert.equal(scenarios('idle', { compareInterface: true }).frozen, undefined)
 })
 
 test('The busy benchmark rejects a missing caret, a stalled stream or an unexpected effect', () => {

@@ -5,7 +5,8 @@ const { compose, cssLimit } = createThemeEngine(catalog)
 
 // Measure the actual exports, including URL encoding and both motion preferences.
 export function breakdown(css) {
-  const base = catalog.base.css.length
+  const base =
+    catalog.shell.length + (css.includes('@keyframes yuzu-rim') ? catalog.signals.length : 0)
   const images = [...css.matchAll(/--capy-(?:lake|cast|bath):(url\("[^"]+"\))/g)].map(
     (m) => m[1].length,
   )

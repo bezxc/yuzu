@@ -4,23 +4,17 @@ import { createThemeEngine } from '../../src/theme/engine.mjs'
 const config = { scene: 'winter', hat: 'beanie' }
 const { compose } = createThemeEngine(catalog)
 const current = compose(config).theme.css
-const freezeRim =
-  'html.dark:has(.chat-markdown[data-streaming]) [data-slot="composer-host"]::after{animation:none!important}'
+const freezeRim = 'html.dark [data-slot="composer-host"]::after{animation:none!important}'
 const freezeCaret =
   'html.dark .chat-markdown[data-streaming]>:last-child::after{animation:none!important}'
 
 export function scenarios(pose, options = {}) {
   const full = { css: current, rim: true, caret: true }
   const frozen = { css: current + freezeRim + freezeCaret, rim: false, caret: false }
-  if (options.spaceBlack) {
-    // Drop both the upstream stylesheet and Yuzu's overrides for its rim.
-    const minimal = createThemeEngine({
-      ...catalog,
-      base: { ...catalog.base, css: '' },
-      styles: { ...catalog.styles, ring: '' },
-    })
-    const yuzuOnly = { css: minimal.compose(config).theme.css, rim: false, caret: false }
-    return pose === 'busy' ? { full, frozen, yuzuOnly } : { full, yuzuOnly }
+  if (options.compareInterface) {
+    const minimal = createThemeEngine({ ...catalog, shell: '', signals: '' })
+    const artOnly = { css: minimal.compose(config).theme.css, rim: false, caret: false }
+    return pose === 'busy' ? { full, frozen, artOnly } : { full, artOnly }
   }
   if (options.layers) {
     const hide = (part) => ({ ...full, css: current + `html.dark{--capy-${part}:none!important}` })
@@ -37,8 +31,8 @@ export function scenarios(pose, options = {}) {
   }
   if (options.previous !== undefined) return { previous: { css: options.previous }, current: full }
   return {
-    base: { ...full, css: catalog.base.css },
-    off: { ...full, css: compose({ ...config, speed: 'off' }).theme.css },
+    interface: { ...full, css: catalog.shell + catalog.signals },
+    off: { css: compose({ ...config, speed: 'off' }).theme.css, rim: false, caret: false },
     current: full,
   }
 }
@@ -48,9 +42,7 @@ export function startPreview(css, pose) {
   document.querySelector('#theme').textContent = css
   show(pose)
   if (pose !== 'busy') return
-  const line = document.querySelector('.chat-markdown')
-  const response = document.createElement('span')
-  line.replaceChildren(response)
+  const response = document.querySelector('.chat-markdown > span')
   const text =
     'Checking the animation frames and reviewing the latest changes to the winter scene. '
   let step = 0
@@ -74,8 +66,8 @@ export function previewStatus() {
     visible: document.visibilityState === 'visible',
     actor: hasArt(bath ? '::after' : '::before'),
     scene: bath && hasArt('::before'),
-    rim: names.includes('ts-rim'),
-    caret: names.includes('ts-caret'),
+    rim: names.includes('yuzu-rim'),
+    caret: names.includes('yuzu-spark'),
     steps: streaming ? window.streamSteps() : 0,
   }
 }
@@ -90,7 +82,7 @@ export function validatePreview(pose, name, scenario, status) {
     )
       throw Error('Unexpected streaming effects for ' + name + ': ' + JSON.stringify(status))
   }
-  if (name === 'previous' || name === 'base') return
+  if (name === 'previous' || name === 'interface') return
   if (
     status.actor !== (name !== 'noActor') ||
     status.scene !== (pose === 'bath' && name !== 'noScene')

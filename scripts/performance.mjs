@@ -9,7 +9,7 @@ import { scenarios, startPreview, previewStatus, validatePreview } from './perf/
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    'space-black': { type: 'boolean' },
+    interface: { type: 'boolean' },
     layers: { type: 'boolean' },
     pose: { type: 'string' },
     rounds: { type: 'string', default: '3' },
@@ -25,9 +25,9 @@ if (!Number.isSafeInteger(rounds) || rounds < 1 || !Number.isSafeInteger(seconds
   throw Error('Use positive integers for --rounds and --seconds')
 if (values.pose !== undefined && !poses.includes(values.pose))
   throw Error('Choose --pose idle, busy or bath')
-if (positionals.length + Number(!!values['space-black']) + Number(!!values.layers) > 1)
-  throw Error('Choose one of --space-black, --layers or a previous theme JSON')
-const options = { spaceBlack: values['space-black'], layers: values.layers }
+if (positionals.length + Number(!!values['interface']) + Number(!!values.layers) > 1)
+  throw Error('Choose one of --interface, --layers or a previous theme JSON')
+const options = { compareInterface: values['interface'], layers: values.layers }
 if (positionals.length) {
   options.previous = JSON.parse(readFileSync(positionals[0], 'utf8')).css
   if (typeof options.previous !== 'string') throw Error('Expected a theme JSON with CSS')

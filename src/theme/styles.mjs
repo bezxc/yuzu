@@ -58,20 +58,6 @@ export const layout = `.dark ${head}{position:relative}
 .dark ${stack} ${form}:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap .is-editor-empty,.composer-tiptap p:only-child > br:only-child))::before{--capy-column:2;--capy-pose:yuzu-awake}
 .dark ${busy} ${stack} ${form}::before{--capy-column:3!important;--capy-pose:yuzu-busy!important}`
 
-// Clip the rotating gradient to the one-pixel border where supported.
-// Older engines retain the two masks from Space Black.
-const rim =
-  ':root:has(.chat-markdown[data-streaming],.live-tool-shine) [data-slot="composer-host"]::after'
-export const ring = `@media (prefers-reduced-motion:no-preference){
-${rim}{will-change:transform}
-@supports (background-clip:border-area){
-  ${rim}{
-    mask:none!important;padding:0!important;border:1px solid transparent!important;
-    background-origin:border-box!important;background-clip:border-area!important
-  }
-}
-}`
-
 export const motion = `@media (prefers-reduced-motion:no-preference){
 ${nods}
 @keyframes yuzu-dawn{from{opacity:0;translate:0 6px}}

@@ -28,7 +28,7 @@ Pick a preset below. **Winter Beanie** is the one in the banner.
 2. In T3 Code, open the appearance settings, import the JSON, and select the theme in **dark mode**.
 3. Start a new chat to visit the onsen, a Japanese hot spring.
 
-Each JSON includes the colors, styles, and artwork. Once imported, Yuzu works offline.
+Yuzu pairs an ink-blue canvas with warm text and a honey accent. A fine border around the composer pulses while the agent works, and a small star marks the end of the streaming reply. Each JSON includes the interface colors, styles, and artwork. Once imported, Yuzu works offline.
 
 ## Meet Yuzu
 
@@ -75,12 +75,12 @@ For a faster edit cycle, run `npm run dev` and refresh the page after each rebui
 
 ### Profiling
 
-Run `npm run perf` with Google Chrome installed. Set `CHROME_PATH` if Chrome is outside its default location. The benchmark opens a temporary headless profile and compares Space Black, Winter Beanie with character and scene motion off, and the full theme. Pass a trusted export as `npm run perf -- /path/to/previous-beanie.json` to compare two versions.
+Run `npm run perf` with Google Chrome installed. Set `CHROME_PATH` if Chrome is outside its default location. The benchmark opens a temporary headless profile and compares the Yuzu interface alone, Winter Beanie with motion off, and the full theme. Pass a trusted export as `npm run perf -- /path/to/previous-beanie.json` to compare two versions.
 
 | Command | Comparison |
 | --- | --- |
-| `npm run perf -- --space-black` | Full theme and the same Yuzu artwork on the mock chat without Space Black CSS. During streaming, `frozen` keeps Space Black and pauses the rim and caret animations. |
-| `npm run perf -- --layers --pose busy` | Full theme, hidden character, both effects static, static rim only, static caret only. |
+| `npm run perf -- --interface` | Full theme and the same artwork on the plain mock chat. During streaming, `frozen` keeps the Yuzu interface and pauses the border and star animations. |
+| `npm run perf -- --layers --pose busy` | Full theme, hidden character, both effects static, static border only, static star only. |
 | `npm run perf -- --layers --pose bath` | Full theme, hidden character, hidden landscape. |
 | `npm run perf -- --layers --pose idle` | Sleeping Yuzu and the same chat with the character hidden. |
 
@@ -90,7 +90,7 @@ The default run covers `idle`, `busy` and `bath`. Use `--pose` for one pose. Dur
 - CPU is the sum of CPU time deltas for Chrome processes present at both endpoints. 100% is one logical core. The GPU process column measures CPU time spent by that process. Hardware GPU utilization requires separate tools. Each column has its own median.
 - Main thread is the fraction of time spent on page tasks. Style and layout figures are counts and milliseconds per second. JS heap and summed process RSS are end-of-sample snapshots. RSS on macOS and Linux can count shared memory more than once. The heap includes preview scripts and RSS includes the browser itself.
 - `--trace` adds a separate two-second trace after the first timed sample per variant and pose. It counts Chrome DrawFrame, DroppedFrame and Paint events and sums Paint event durations. These diagnostic events are separate from physical display refreshes.
-- `npm run --silent perf -- --space-black --trace --json > profile.json` saves raw samples for analysis. Progress goes to stderr.
+- `npm run --silent perf -- --interface --trace --json > profile.json` saves raw samples for analysis. Progress goes to stderr.
 
 ## Project structure
 
@@ -99,7 +99,7 @@ The default run covers `idle`, `busy` and `bath`. Use `--pose` for one pose. Dur
 | [`src/art/character/`](src/art/character/) | The [model](src/art/character/model.mjs), [accessories](src/art/character/accessories.mjs), and [pose animation](src/art/character/actor.mjs) |
 | [`src/art/scenes/`](src/art/scenes/) | The [onsen](src/art/scenes/onsen.mjs) and its [winter layers](src/art/scenes/winter.mjs) |
 | [`src/art/`](src/art/) | Shared [SVG helpers](src/art/svg.mjs) and the [README cover](src/art/cover.mjs) |
-| [`src/theme/`](src/theme/) | The [theme engine](src/theme/engine.mjs), [options and presets](src/theme/options.mjs), [styles](src/theme/styles.mjs), [T3 Code selectors](src/theme/selectors.mjs), and [base theme](src/theme/base/) |
+| [`src/theme/`](src/theme/) | The [theme engine](src/theme/engine.mjs), [options and presets](src/theme/options.mjs), [styles](src/theme/styles.mjs), [T3 Code selectors](src/theme/selectors.mjs), [palette](src/theme/palette.mjs), and [interface](src/theme/interface.mjs) |
 | [`src/studio/`](src/studio/) | The editor, its controls, and styles for the embedded preview |
 | [`src/preview/`](src/preview/) | The mock chat shared by Studio and the standalone preview |
 | [`scripts/`](scripts/) | The [asset catalog](scripts/catalog.mjs), [HTML assembly](scripts/pages.mjs), [generated files](scripts/artifacts.mjs), and [build command](scripts/build.mjs) |
@@ -114,7 +114,7 @@ The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order
 
 The animated theme uses a dedicated SVG for Yuzu in the onsen. The four chat poses share a separate strip that stacks the active pose, a half-blink and a shared closed-eye frame vertically. The image scales to fit its height. CSS varies the transparent space on its right so [SVG media queries](src/art/character/frames.mjs) can select a pose without drawing the other three. The width changes 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
 
-The streaming indicator clips the original rotating gradient to a one-pixel border. Browsers without `background-clip: border-area` keep the original mask.
+The streaming border and star animate opacity and scale. The indicators remain visible and still when motion is off. Studio reuses the most recent artwork when you change the accent or size. Dragging the size slider only updates the preview size until you release it.
 
 Studio uses the same theme generator as the build. Its smaller preview bypasses the window-height rules that hide the onsen in short T3 Code windows. The exported theme keeps those rules.
 
@@ -126,8 +126,6 @@ Edit the sources in [`src/`](src/), then run `npm run build` and `npm test`. Com
 
 The [publishing workflow](.github/workflows/pages.yml) builds and tests Studio on changes to the editor or build on `main`. It copies `dist/studio.html` to `index.html` on the `gh-pages` branch. GitHub Pages serves the root of that branch. To rebuild the site manually, run **Publish Yuzu Studio** from the Actions tab.
 
-## Credits and license
-
-Yuzu builds on [Space Black by mako](https://github.com/mako-code/t3code-themes). Each exported theme includes the [original MIT notice](src/theme/base/LICENSE-Base.txt).
+## License
 
 Released under the [MIT License](LICENSE).

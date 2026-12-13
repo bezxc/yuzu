@@ -14,8 +14,10 @@ export const defaults = {
   hat: 'orange',
   size: 100,
   speed: 'normal',
-  accent: '#acbaff',
+  accent: '#efce85',
 }
+export const chatSize = (size) =>
+  size === 100 ? 'clamp(49px,7.3vh,70px)' : `calc(clamp(49px,7.3vh,70px) * ${size / 100})`
 export const cssLimit = 100_000
 export const chatSizes = Array.from({ length: 14 }, (_, i) => 75 + i * 5)
 
@@ -38,10 +40,14 @@ export function createThemeEngine(catalog) {
     return catalog.actors[variant].replace(catalog.accessories.orange, () => crown)
   }
 
-  function compose(input) {
-    const config = settings(input)
-    const { scene, weather, size, speed, accent } = config
-    const { base, styles, scenes } = catalog
+  // The slider and color picker never change the art. Retain one selection
+  // so Studio doesn't encode all five images on every input event.
+  let lastArt
+  function artwork(config) {
+    const { scene, weather, hat, speed } = config
+    const key = [scene, weather, hat, speed].join('/')
+    if (lastArt?.key === key) return lastArt
+    const { scenes } = catalog
     const sceneArt = scenes[scene][weather ? 'weather' : 'clear']
     const animated = speed !== 'off'
     const vars = (reduce) => {
@@ -61,12 +67,22 @@ export function createThemeEngine(catalog) {
     }
     const images = vars(!animated)
     const reducedImages = animated ? vars(true) : null
+    lastArt = { key, images, reducedImages }
+    return lastArt
+  }
+
+  function compose(input) {
+    const config = settings(input)
+    const { scene, size, speed, accent } = config
+    const { palettes, styles } = catalog
+    const { images, reducedImages } = artwork(config)
+    const animated = speed !== 'off'
     const css = (embedded) => `
-/* Space Capybara · onsen & Yuzu */
+/* Yuzu artwork */
 .dark{
 ${images}
 --capy-height:clamp(86px,20vh,204px);
---capy-size:${size === 100 ? 'clamp(49px,7.3vh,70px)' : `calc(clamp(49px,7.3vh,70px) * ${size / 100})`}
+--capy-size:${chatSize(size)}
 }
 ${
   animated
@@ -78,26 +94,34 @@ ${reducedImages}
 @media (forced-colors:none)${embedded ? '' : ' and (min-height:440px)'}{
 ${styles.layout}
 }
-${styles.ring}
 ${animated ? styles.motion : ''}
 ${embedded ? '' : styles.compact}`
 
-    const recolor = (value) => value.replaceAll(base.accent, accent)
     const colors = Object.fromEntries(
-      Object.entries(base.colors).map(([key, v]) => [key, recolor(v)]),
+      Object.entries(palettes.dark).map(([role, value]) => [
+        role,
+        value.replace(palettes.dark.accent, accent),
+      ]),
     )
-    if (accent !== base.accent) {
-      colors.messageActionHover = accent
-      colors.sidebarRowSelected = accent + '30'
-      colors.messageSurface = accent + '1c'
-    }
-    const name = 'Space Capybara · Yuzu' + (scene === 'winter' ? ' Winter' : '')
-    const stylesheet = (embedded) => recolor(base.css) + '\n' + css(embedded)
+    const winter = config.hat === 'beanie' ? 'Winter Beanie' : 'Winter'
+    const name = 'Yuzu · ' + (scene === 'winter' ? winter : 'Sakura')
+    const ui =
+      catalog.shell.replace(palettes.dark.accent, accent) + (animated ? catalog.signals : '')
+    const stylesheet = (embedded) => ui + css(embedded)
     return {
-      theme: { ...base, name, accent, colors, css: stylesheet(false) },
+      theme: {
+        version: 1,
+        name,
+        appearance: 'dark',
+        canvas: colors.canvas,
+        accent,
+        colors,
+        variants: { light: palettes.light },
+        css: stylesheet(false),
+      },
       // The Studio frame is shorter than a T3 Code window. Omit only the height cutoffs.
       previewCss: () => stylesheet(true),
     }
   }
-  return { compose, settings, sprite, accessoryName, defaults, cssLimit, still }
+  return { compose, settings, sprite, accessoryName, defaults, cssLimit, still, chatSize }
 }

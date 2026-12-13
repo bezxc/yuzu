@@ -1,5 +1,5 @@
 body {
-  background: #101113;
+  background: var(--yuzu-page, #15151e);
 }
 main {
   padding: 0;
@@ -26,12 +26,6 @@ section {
   bottom: auto;
   margin-top: var(--capy-height);
   margin-bottom: clamp(16px, 5vh, 30px);
-}
-[data-draft-project-trigger] {
-  color: var(--studio-accent);
-}
-.arrow {
-  background: var(--studio-accent);
 }
 article {
   flex: none;

@@ -11,7 +11,7 @@ function show(pose, reset = true) {
   stack.toggleAttribute('data-greeting', pose === 'happy')
   find('article').hidden = pose === 'bath'
   line.toggleAttribute('data-streaming', pose === 'busy')
-  line.textContent =
+  line.firstElementChild.textContent =
     pose === 'busy' ? 'Checking the animations…' : 'Ready to go. What should we change next?'
   if (reset) editor.innerHTML = pose === 'awake' ? '<p>Give Yuzu a new gesture.</p>' : '<p><br></p>'
   document.dispatchEvent(new CustomEvent('yuzu:pose', { detail: pose }))
