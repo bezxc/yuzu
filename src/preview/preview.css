@@ -126,18 +126,41 @@ form {
   pointer-events: none;
 }
 .row {
+  gap: 12px;
   font-size: 13px;
+  line-height: 18px;
   color: #cdced6;
 }
+.row svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.composer-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.composer-option svg {
+  width: 12px;
+  height: 12px;
+}
 .arrow {
+  display: grid;
+  place-items: center;
   margin-left: auto;
-  border-radius: 8px;
-  text-align: center;
-  background: #acbaff;
-  font-size: 17px;
-  font-weight: 600;
-  color: #15161e;
   width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #acbaff;
+  color: #15161e;
+}
+.arrow svg {
+  stroke-width: 2;
 }
 [data-chat-composer-stack][data-greeting] form[data-chat-composer-form]::before {
   background-position-x: 100%;
