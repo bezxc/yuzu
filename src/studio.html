@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Yuzu Studio · T3 Code</title>
+    <style>
+      /* STUDIO_CSS */
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3" />
+      </symbol>
+      <symbol id="mount" viewBox="0 0 24 24">
+        <path d="M1 20 9 5l8 15H1Zm12-7 4-6 6 13h-6M6 11l3 2 3-2" />
+      </symbol>
+      <symbol id="paw" viewBox="0 0 24 24">
+        <path d="M12 11c-2 0-3 2-6 5s0 7 3 5q3-1 6 0c3 2 6-2 3-5s-4-5-6-5Z" />
+        <ellipse cx="9" cy="5" rx="1.8" ry="3" />
+        <ellipse cx="16" cy="5" rx="1.8" ry="3" />
+        <ellipse cx="3" cy="10" rx="1.6" ry="2.5" />
+        <ellipse cx="21" cy="10" rx="1.6" ry="2.5" />
+      </symbol>
+      <symbol id="palette" viewBox="0 0 24 24">
+        <path d="M12 2a10 10 0 1 0 0 20q4-1 2-4t2-4q6 0 6-4 0-7-10-8Z" />
+        <path stroke-width="3" d="M7 9h.1M12 6h.1M17 9h.1M6 14h.1" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path stroke-width="3" d="m5 12 4 4 10-10" /></symbol>
+      <symbol id="chat" viewBox="0 0 24 24">
+        <path d="M20 14q0 3-3 3H9l-5 4V6q0-3 3-3h10q3 0 3 3z" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img id="logo" alt="" />Yuzu <span>Studio</span></div>
+        <div class="actions">
+          <button id="restore" title="Сбросить настройки" aria-label="Сбросить настройки">
+            <svg><use href="#reset" /></svg><span>Сбросить</span>
+          </button>
+          <button id="export">
+            <svg><use href="#download" /></svg>Скачать тему
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="workspace">
+        <div class="window">
+          <div class="tools">
+            <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="window-title">T3 Code <span>/</span> <b id="sceneName"></b></div>
+            <button
+              id="zoom"
+              aria-pressed="false"
+              aria-label="Показать крупным планом"
+              title="Крупный план"
+            >
+              <svg><use href="#expand" /></svg>
+            </button>
+          </div>
+          <iframe title="Предпросмотр темы в макете T3 Code"></iframe>
+        </div>
+        <div class="caption">
+          <h2>Состояния Юдзу</h2>
+          <span id="mode"></span>
+        </div>
+        <div id="poses" class="grid" role="group" aria-label="Состояния Юдзу"></div>
+      </div>
+      <aside>
+        <section>
+          <h2>
+            <svg><use href="#mount" /></svg>Окружение
+          </h2>
+          <div id="scene" class="grid" role="group" aria-label="Окружение"></div>
+          <label class="line" for="weather"
+            ><span id="weatherLabel"></span><input id="weather" type="checkbox" role="switch"
+          /></label>
+        </section>
+        <section>
+          <h2>
+            <svg><use href="#paw" /></svg>Юдзу
+          </h2>
+          <div id="hat" class="grid" role="group" aria-label="Аксессуар"></div>
+          <label for="size" class="line">Размер в чате <output id="value" for="size"></output></label>
+          <input type="range" min="75" max="140" step="5" id="size" aria-label="Размер в чате" />
+          <div class="line">Анимация</div>
+          <div id="speed" class="grid" role="group" aria-label="Анимация"></div>
+        </section>
+        <section>
+          <h2>
+            <svg><use href="#palette" /></svg>Цвет акцента <small id="hex"></small>
+          </h2>
+          <div id="accent" class="grid" role="group" aria-label="Цвет акцента"></div>
+        </section>
+        <footer>
+          <div class="line"><span>Размер CSS</span><output id="budget"></output></div>
+          <meter max="100000" aria-label="Размер CSS"></meter>
+        </footer>
+      </aside>
+      <div id="notice" role="status"></div>
+    </main>
+    <script type="module">
+      /* THEME_MODULE */
+      /* STUDIO_DATA */
+      /* STUDIO_MODULE */
+    </script>
+  </body>
+</html>

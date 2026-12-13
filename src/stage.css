@@ -1,0 +1,88 @@
+body {
+  background: #101113;
+}
+main {
+  padding: 0;
+}
+header,
+footer,
+nav {
+  display: none;
+}
+section {
+  border: 0;
+  border-radius: 0;
+  height: 100vh;
+  min-height: 0;
+  padding: 0 6% 6%;
+  background: none;
+  justify-content: center;
+}
+.dark {
+  --capy-height: min(42vh, 31vw, 220px);
+}
+.welcome {
+  position: relative;
+  bottom: auto;
+  margin-top: var(--capy-height);
+  margin-bottom: clamp(16px, 5vh, 30px);
+}
+[data-draft-project-trigger] {
+  color: var(--studio-accent);
+}
+.arrow {
+  background: var(--studio-accent);
+}
+article {
+  flex: none;
+  margin: 0 auto 30px;
+}
+article p {
+  margin: 5px 0;
+}
+h1 {
+  font-size: clamp(18px, 3.8vw, 25px);
+}
+section:has(h1) {
+  padding-bottom: 0;
+}
+body.zoom section {
+  padding: 0;
+}
+.zoom [data-chat-composer-stack] {
+  padding-top: 0 !important;
+  max-width: none;
+}
+.zoom .welcome {
+  margin: var(--capy-height) 0 0;
+}
+.zoom h1 {
+  height: 0;
+  font-size: 0;
+}
+.zoom form > div,
+.zoom article {
+  display: none;
+}
+.dark .zoom [data-chat-composer-stack] form::before {
+  --capy-size: min(49vw, 67vh);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  translate: -50% -50%;
+}
+.dark:has(.zoom) {
+  --capy-height: min(35.29vw, 85vh);
+}
+@media (max-width: 500px) {
+  [data-slot='composer-host'] {
+    padding: 10px 12px;
+  }
+  .composer-tiptap {
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .row {
+    font-size: 12px;
+  }
+}

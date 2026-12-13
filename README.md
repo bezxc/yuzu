@@ -1,0 +1,97 @@
+<h1 align="center">
+  <img src="assets/cover.svg" width="100%" alt="Yuzu, a capybara for T3 Code, wearing a red beanie in a snowy hot spring">
+</h1>
+
+<p align="center">
+  A dark theme for <strong>T3 Code</strong> with a little capybara who keeps you company while you code.
+</p>
+
+<p align="center">
+  <a href="#install-a-theme"><strong>Install a theme</strong></a>
+  &nbsp; · &nbsp;
+  <a href="#yuzu-studio"><strong>Customize Yuzu</strong></a>
+  &nbsp; · &nbsp;
+  <a href="#development">Build from source</a>
+</p>
+
+## Install a theme
+
+Pick a preset below. **Winter Beanie** is the one in the banner.
+
+| Preset | At the hot spring | Theme file |
+| --- | --- | --- |
+| 🌸 **Sakura** | Cherry blossoms drift past the bathhouse. Yuzu balances a mandarin on his head. | [Sakura JSON](dist/space-capybara-yuzu.json) |
+| ❄️ **Winter** | Snow settles on the rooftops and on the mandarin. Look for the snow rabbit. | [Winter JSON](dist/space-capybara-yuzu-winter.json) |
+| 🧶 **Winter Beanie** | Same snowy evening, this time with a red knit hat. | [Beanie JSON](dist/space-capybara-yuzu-beanie.json) |
+
+1. Open a JSON file above and click **Download raw file** (↓) on GitHub.
+2. In T3 Code, open the appearance settings, import the JSON, and select the theme in **dark mode**.
+3. Start a new chat to visit the onsen, a Japanese hot spring.
+
+Each JSON includes the colors, styles, and artwork. Once imported, Yuzu works offline.
+
+## Meet Yuzu
+
+<p align="center">
+  <img src="assets/strip.svg" width="700" alt="Yuzu soaking, napping, waking up, working in glasses, and waving">
+</p>
+
+Yuzu moves from the hot spring to the edge of your message box. Leave it empty and he dozes off. Hover to get a wave, start typing to wake him up, or send a prompt to see him put on his glasses while the agent works.
+
+Watch closely as he changes poses. He blinks to hide the switch between frames. If you prefer a quieter companion, Yuzu follows your system’s **Reduced Motion** setting and keeps all five poses.
+
+## Yuzu Studio
+
+[**Get the standalone editor**](dist/studio.html) · [View the source](src/studio.mjs)
+
+Use **Download raw file** (↓) to save `studio.html`, then open it in your browser. The editor runs locally in a single file. You can try it without installing Node.js or changing your current theme.
+
+[![Yuzu Studio showing the Sakura scene, five poses, accessory picker, animation controls, and accent colors](assets/studio.png)](dist/studio.html)
+
+- **Set the scene.** Choose cherry blossoms or winter snow and toggle the falling petals or flakes.
+- **Dress Yuzu.** Try the mandarin, knit hat, frog hat, or folded bath towel. Click a pose and use the expand button for a closer look.
+- **Tune the theme.** Pick one of six accent colors, adjust Yuzu’s size above the message box, and slow down or turn off the animation.
+
+The editor currently uses Russian labels. Click **Скачать тему** (*Download theme*) to export your JSON, or **Сбросить** (*Reset*) to return to Sakura. Your browser remembers your choices when it allows local storage for files.
+
+## Development
+
+Use **Node.js 20+** and npm. The build and tests use only built-in Node.js modules.
+
+```sh
+git clone https://github.com/bezxc/yuzu.git
+cd yuzu
+npm run build
+npm test
+```
+
+Open `dist/studio.html` to customize the theme or `dist/preview.html` to test typing and pose changes in a mock chat. On macOS, `npm run studio` and `npm run preview` build and open the corresponding page.
+
+For a faster edit cycle, run `npm run dev` and refresh the page after each rebuild.
+
+<details>
+<summary><strong>Source map and animation notes</strong></summary>
+
+| What to change | Where to start |
+| --- | --- |
+| Face, paws, and accessories | [model.mjs](src/model.mjs) · [accessories.mjs](src/accessories.mjs) |
+| Expressions, gestures, and sprite frames | [actor.mjs](src/actor.mjs) |
+| Hot spring, weather, and snow rabbit | [onsen.mjs](src/onsen.mjs) · [winter.mjs](src/winter.mjs) |
+| SVG helpers and README artwork | [common.mjs](src/common.mjs) · [cover.mjs](src/cover.mjs) |
+| Chat state selectors, sizing, and transitions | [selectors.mjs](src/selectors.mjs) · [theme.mjs](src/theme.mjs) |
+| Studio and its preview | [studio.html](src/studio.html) · [studio.css](src/studio.css) · [studio.mjs](src/studio.mjs) · [stage.css](src/stage.css) · [preview.html](src/preview.html) |
+| Presets, asset exports, and standalone files | [export.mjs](src/export.mjs) · [build.mjs](build.mjs) |
+
+The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The animated version adds a half-blink row and a closed-eye row shared by every pose. CSS changes columns 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
+
+Studio uses the same theme generator as the build. Its smaller preview bypasses the window-height rules that hide the onsen in short T3 Code windows. The exported theme keeps those rules.
+
+</details>
+
+Edit the sources in [`src/`](src/), then run `npm run build` and `npm test`. Commit the regenerated SVGs, preset JSON files, and standalone Studio alongside your changes. The tests check the generated files, SVG references, reduced motion, and the 100,000-character CSS limit. The mock chat stays local.
+
+## Credits and license
+
+Yuzu builds on [Space Black by mako](https://github.com/mako-code/t3code-themes). Each exported theme includes the [original MIT notice](src/LICENSE-Base.txt).
+
+Released under the [MIT License](LICENSE).

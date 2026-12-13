@@ -1,0 +1,15 @@
+{
+  "name": "space-capybara-yuzu",
+  "private": true,
+  "description": "Space Capybara · Yuzu — animated dark theme for T3 Code",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node --watch --watch-path=src --watch-path=build.mjs build.mjs",
+    "preview": "node build.mjs && open dist/preview.html",
+    "test": "node --test",
+    "studio": "node build.mjs && open dist/studio.html"
+  }
+}
