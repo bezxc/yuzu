@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yuzu · T3 Code preview</title>
+    <style id="theme">
+      /* YUZU_THEME */
+    </style>
+    <style>
+      /* PREVIEW_CSS */
+      /* STAGE_CSS */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><strong>Space Capybara · Yuzu</strong><small>T3 Code theme preview</small></header>
+      <nav aria-label="Yuzu poses">
+        <button data-pose="bath">New chat</button>
+        <button data-pose="idle">Sleeping</button>
+        <button data-pose="awake">Typing</button>
+        <button data-pose="busy">Agent working</button>
+        <button data-pose="happy">Greeting</button>
+      </nav>
+      <section data-chat-column>
+        <article hidden>
+          <small>Codex</small>
+          <p class="chat-markdown"></p>
+        </article>
+        <div data-chat-composer-stack>
+          <div class="welcome">
+            <h1>What should we build in <span data-draft-project-trigger>Yuzu?</span></h1>
+          </div>
+          <div>
+            <form data-chat-composer-form>
+              <div data-slot="composer-host">
+                <div
+                  class="composer-tiptap"
+                  contenteditable="true"
+                  role="textbox"
+                  aria-label="Test message"
+                >
+                  <p><br /></p>
+                </div>
+                <div class="row" aria-hidden="true">＋　Codex ⌄　High ⌄<span class="arrow">↑</span></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span>Local preview · Your text stays in this window</span
+        ><a href="space-capybara-yuzu.json" download>Download theme</a>
+      </footer>
+    </main>
+    <script>
+      /* PREVIEW_SCRIPT */
+    </script>
+  </body>
+</html>

@@ -42,7 +42,7 @@ Watch closely as he changes poses. He blinks to hide the switch between frames. 
 
 ## Yuzu Studio
 
-[**Get the standalone editor**](dist/studio.html) · [View the source](src/studio.mjs)
+[**Get the standalone editor**](dist/studio.html) · [View the source](src/studio/app.mjs)
 
 Use **Download raw file** (↓) to save `studio.html`, then open it in your browser. The editor runs locally in a single file. You can try it without installing Node.js or changing your current theme.
 
@@ -52,7 +52,7 @@ Use **Download raw file** (↓) to save `studio.html`, then open it in your brow
 - **Dress Yuzu.** Try the mandarin, knit hat, frog hat, or folded bath towel. Click a pose and use the expand button for a closer look.
 - **Tune the theme.** Pick one of six accent colors, adjust Yuzu’s size above the message box, and slow down or turn off the animation.
 
-The editor currently uses Russian labels. Click **Скачать тему** (*Download theme*) to export your JSON, or **Сбросить** (*Reset*) to return to Sakura. Your browser remembers your choices when it allows local storage for files.
+Click **Download theme** to export your JSON or **Reset** to return to Sakura. Your browser remembers your choices when it allows local storage for files.
 
 ## Development
 
@@ -69,18 +69,23 @@ Open `dist/studio.html` to customize the theme or `dist/preview.html` to test ty
 
 For a faster edit cycle, run `npm run dev` and refresh the page after each rebuild.
 
-<details>
-<summary><strong>Source map and animation notes</strong></summary>
+## Project structure
 
-| What to change | Where to start |
+| Directory | Responsibility |
 | --- | --- |
-| Face, paws, and accessories | [model.mjs](src/model.mjs) · [accessories.mjs](src/accessories.mjs) |
-| Expressions, gestures, and sprite frames | [actor.mjs](src/actor.mjs) |
-| Hot spring, weather, and snow rabbit | [onsen.mjs](src/onsen.mjs) · [winter.mjs](src/winter.mjs) |
-| SVG helpers and README artwork | [common.mjs](src/common.mjs) · [cover.mjs](src/cover.mjs) |
-| Chat state selectors, sizing, and transitions | [selectors.mjs](src/selectors.mjs) · [theme.mjs](src/theme.mjs) |
-| Studio and its preview | [studio.html](src/studio.html) · [studio.css](src/studio.css) · [studio.mjs](src/studio.mjs) · [stage.css](src/stage.css) · [preview.html](src/preview.html) |
-| Presets, asset exports, and standalone files | [export.mjs](src/export.mjs) · [build.mjs](build.mjs) |
+| [`src/art/character/`](src/art/character/) | The [model](src/art/character/model.mjs), [accessories](src/art/character/accessories.mjs), and [pose animation](src/art/character/actor.mjs) |
+| [`src/art/scenes/`](src/art/scenes/) | The [onsen](src/art/scenes/onsen.mjs) and its [winter layers](src/art/scenes/winter.mjs) |
+| [`src/art/`](src/art/) | Shared [SVG helpers](src/art/svg.mjs) and the [README cover](src/art/cover.mjs) |
+| [`src/theme/`](src/theme/) | The [theme engine](src/theme/engine.mjs), [options and presets](src/theme/options.mjs), [styles](src/theme/styles.mjs), [T3 Code selectors](src/theme/selectors.mjs), and [base theme](src/theme/base/) |
+| [`src/studio/`](src/studio/) | The editor, its controls, and styles for the embedded preview |
+| [`src/preview/`](src/preview/) | The mock chat shared by Studio and the standalone preview |
+| [`scripts/`](scripts/) | The [asset catalog](scripts/catalog.mjs), [HTML assembly](scripts/pages.mjs), [generated files](scripts/artifacts.mjs), and [build command](scripts/build.mjs) |
+| [`test/`](test/) | Checks for the theme, Studio, and published files |
+
+To add a preset, edit [`options.mjs`](src/theme/options.mjs). To change how Yuzu reacts to chat activity, start with [`selectors.mjs`](src/theme/selectors.mjs).
+
+<details>
+<summary><strong>How the animation and preview work</strong></summary>
 
 The [sprite strip](assets/strip.svg) contains five 180 × 156 cells in the order defined by `states`. The animated version adds a half-blink row and a closed-eye row shared by every pose. CSS changes columns 140 ms into a 420 ms gesture, while Yuzu’s eyes are closed. Keep that timing aligned if you change the keyframes.
 
@@ -92,6 +97,6 @@ Edit the sources in [`src/`](src/), then run `npm run build` and `npm test`. Com
 
 ## Credits and license
 
-Yuzu builds on [Space Black by mako](https://github.com/mako-code/t3code-themes). Each exported theme includes the [original MIT notice](src/LICENSE-Base.txt).
+Yuzu builds on [Space Black by mako](https://github.com/mako-code/t3code-themes). Each exported theme includes the [original MIT notice](src/theme/base/LICENSE-Base.txt).
 
 Released under the [MIT License](LICENSE).

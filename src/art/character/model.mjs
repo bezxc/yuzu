@@ -1,4 +1,4 @@
-import { svg, motion, pulse, gradient } from './common.mjs'
+import { motion, gradient } from '../svg.mjs'
 // Local origin is at the waterline. The paws stay planted as the head moves.
 const radial = (id, x, y, colors) =>
   gradient(id, colors, true).replace('Gradient id=', `Gradient cx="${x}%" cy="${y}%" r="74%" id=`)

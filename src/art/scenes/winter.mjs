@@ -1,4 +1,4 @@
-import { motion, pulse } from './common.mjs'
+import { motion, pulse } from '../svg.mjs'
 
 // Two identical tiles per depth plane keep the snowfall continuous at the loop point.
 function flakes(count, width, time, offset) {

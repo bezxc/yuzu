@@ -1,5 +1,5 @@
 import { snowfall, frost, winterBank, chimney } from './winter.mjs'
-import { gradient, motion, pulse, svg } from './common.mjs'
+import { gradient, motion, pulse, svg } from '../svg.mjs'
 
 // The waterline under the front paws is at (340, 183) in this viewBox.
 const use = (id, x, y, scale = 1) =>
@@ -238,4 +238,3 @@ export function onsen(scene, weather) {
   ${weather ? (winter ? snowfall : petals) : ''}</g>`,
   )
 }
-export const lake = onsen('sakura', true)

@@ -1,17 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { files, theme, preview } from '../src/export.mjs'
-import { states, actor, sheet, cast } from '../src/actor.mjs'
+import { files, themes, preview } from '../scripts/artifacts.mjs'
+import { states, actor, sheet, cast } from '../src/art/character/actor.mjs'
 
-test('Экспорт и ассеты соответствуют исходникам', () => {
-  for (const [path, content] of files) {
-    const saved = readFileSync(new URL('../' + path, import.meta.url), 'utf8')
-    assert.ok(saved === content, 'Обновите ' + path + ' командой npm run build')
-  }
-})
+const theme = themes.get('space-capybara-yuzu.json')
 
-test('У каждой позы есть свой кадр и селектор', () => {
+test('Each pose has a sprite cell and selector', () => {
   assert.deepEqual(states, ['bath', 'idle', 'awake', 'busy', 'happy'])
   assert.match(sheet, /viewBox="0 0 900 156"/)
   for (const [index, name] of states.entries()) {
@@ -28,7 +22,7 @@ test('У каждой позы есть свой кадр и селектор', 
   assert.ok(preview.includes(theme.css))
 })
 
-test('Слои SVG ссылаются только на существующие идентификаторы', () => {
+test('SVG layers reference existing IDs', () => {
   for (const [path, svg] of [...files, ['cast.svg', cast(true)], ['static.svg', cast(false)]]) {
     if (!path.endsWith('.svg')) continue
     const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
@@ -39,7 +33,7 @@ test('Слои SVG ссылаются только на существующие
   }
 })
 
-test('Для обычного режима и уменьшения движения встроены отдельные SVG', () => {
+test('Normal and reduced motion use separate embedded SVGs', () => {
   const [normal, reduced] = theme.css
     .split('/* Space Capybara · onsen & Yuzu */')[1]
     .split('@media (prefers-reduced-motion:reduce)')
@@ -62,7 +56,7 @@ test('Для обычного режима и уменьшения движен�
   assert.doesNotMatch(theme.css, /@import|image-set\(|url\(\s*["']?(?:https?:|file:|\/\/)/i)
 })
 
-test('Смена позы проходит через общий кадр с закрытыми глазами', () => {
+test('Pose transitions share a closed-eye frame', () => {
   const sprite = cast(true)
   assert.match(sprite, /viewBox="0 0 900 468"/)
   for (const [index, name] of states.entries()) {

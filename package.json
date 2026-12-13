@@ -6,10 +6,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "node --watch --watch-path=src --watch-path=build.mjs build.mjs",
-    "preview": "node build.mjs && open dist/preview.html",
+    "build": "node scripts/build.mjs",
+    "dev": "node --watch --watch-path=src --watch-path=scripts scripts/build.mjs",
+    "preview": "node scripts/build.mjs && open dist/preview.html",
     "test": "node --test",
-    "studio": "node build.mjs && open dist/studio.html"
+    "studio": "node scripts/build.mjs && open dist/studio.html"
   }
 }

@@ -1,6 +1,8 @@
-# Работа с Юдзу
+# Working on Yuzu
 
-- В [README](README.md) есть карта исходников. Поменяй нужные слои в `src/`, затем выполни `npm run build` и `npm test`. Ручные изменения в `assets/` и `dist/` исчезнут при сборке.
-- Для визуальных изменений проверь все пять поз в `dist/preview.html` при широкой и узкой панели. Сохраняй работу поля ввода и режима уменьшения движения.
-- Итоговая тема должна работать без сетевых запросов и внешних файлов. У CSS в T3 Code лимит 100 000 символов. Сборка проверяет длину.
-- Для применения темы в T3 Code используй собранный JSON. Сборка и предпросмотр сами по себе настройки приложения не меняют.
+- Keep the interface, documentation, tests, and contributor instructions in English.
+- See the [project structure](README.md#project-structure) for the source layout. Edit the sources in `src/` and the build scripts in `scripts/`. The build regenerates the SVGs in `assets/` and the files in `dist/`.
+- Run `npm run build` and `npm test`. Include updated SVGs, JSON presets, and `dist/studio.html` with the sources. Keep `dist/preview.html` local.
+- For visual changes, check all five poses in `dist/preview.html` at wide and narrow widths. Test text entry and reduced motion. Refresh `assets/studio.png` when the editor changes.
+- Keep the theme and Studio self-contained and offline. T3 Code limits the theme CSS to 100,000 characters.
+- Use the built JSON to apply a theme in T3 Code. Building and previewing leave the active theme unchanged.

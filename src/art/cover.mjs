@@ -1,6 +1,6 @@
-import { actor } from './actor.mjs'
-import { svg } from './common.mjs'
-import { artDefs } from './model.mjs'
+import { actor } from './character/actor.mjs'
+import { svg } from './svg.mjs'
+import { artDefs } from './character/model.mjs'
 
 // Compose the README cover from the same layers as the Winter Beanie preset.
 export function cover(catalog) {

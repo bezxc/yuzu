@@ -1,4 +1,4 @@
-import { motion as move, pulse, svg } from './common.mjs'
+import { motion as move, pulse, svg } from '../svg.mjs'
 import { artDefs } from './model.mjs'
 
 const use = (id, x = 0, y = 0) => `<use href="#${id}" x="${x}" y="${y}"/>`
